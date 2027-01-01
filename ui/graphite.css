@@ -76,7 +76,8 @@ html[data-theme=graphite] .player-album{color:rgb(171, 171, 171)}
 html[data-theme=graphite] .player-tools button{background-color:rgb(57, 57, 57)}
 html[data-theme=graphite] .lyric-line{color:rgb(144, 144, 144)}
 html[data-theme=graphite] .lyric-line.current{color:rgb(225, 225, 225)}
-html[data-theme=graphite] .lyric-line .translation{color:rgb(185, 185, 185)}
+html[data-theme=graphite] .lyric-line .translation{color:#84bb96}
+html[data-theme=graphite] .lyric-line.current .translation{color:#54df82}
 html[data-theme=graphite] .lyric-word{color:rgb(168, 168, 168)}
 html[data-theme=graphite] .lyric-word.sung{color:rgb(225, 225, 225)}
 html[data-theme=graphite] .lyrics-state{color:rgb(185, 185, 185)}
@@ -114,7 +115,6 @@ html[data-theme=graphite] .track-wrap .track-album{color:rgb(197, 197, 197)}
 html[data-theme=graphite] .track-wrap .track-album:focus{background-color:rgb(55, 55, 55)}
 html[data-theme=graphite] .track-wrap .track-album-text,html[data-theme=graphite] .track-wrap .track-album-empty{color:rgb(170, 170, 170)}
 html[data-theme=graphite] .track-wrap .track-album-empty{color:rgb(124, 124, 124)}
-html[data-theme=graphite] .settings-rail{border-right-color:rgb(61, 61, 61)}
 html[data-theme=graphite] .settings-category.secondary{border-top-color:rgb(84, 84, 84);border-right-color:rgb(84, 84, 84);border-bottom-color:rgb(84, 84, 84);border-left-color:rgb(84, 84, 84)}
 html[data-theme=graphite] .settings-category[aria-pressed="true"]{background-color:rgb(66, 66, 66);color:rgb(214, 214, 214)}
 html[data-theme=graphite] .settings-rail .settings-category:focus{box-shadow:rgb(214, 214, 214) 0px 0px 0px 4px}
@@ -167,3 +167,22 @@ html[data-theme=graphite] .album-art:after{border-color:#f6f6f6}
 html[data-theme=graphite] .theme-swatch.dark{background:#14271f;color:#c6f5df}
 html[data-theme=graphite] .theme-swatch.light{background:#f8f7f3;color:#626d5c}
 html[data-theme=graphite] .theme-swatch.graphite{background:linear-gradient(145deg,#343637,#151515);color:#1ed760}
+
+/* Graphite has open artwork rather than an extra gray tile around each cover.
+   Keep the stationary artwork and dedicated white focus outline. */
+html[data-theme=graphite] .album-card,html[data-theme=graphite] .album-card:focus{background:transparent;border-color:transparent;box-shadow:none;padding:8px}
+html[data-theme=graphite] .album-art:after{top:-4px;right:-4px;bottom:-4px;left:-4px;border-radius:13px}
+html[data-theme=graphite] .plugin-card,html[data-theme=graphite] .plugin-card.is-installed,html[data-theme=graphite] .plugin-card.is-installed:focus,
+html[data-theme=graphite] .settings-card,html[data-theme=graphite] .settings-pane .settings-card,
+html[data-theme=graphite] .comment-card,html[data-theme=graphite] .hero,
+html[data-theme=graphite] .settings-category.secondary,html[data-theme=graphite] .appearance-choice.secondary{border-color:transparent}
+html[data-theme=graphite] .account-status-dot{background:#1ed760}
+
+/* Green denotes a real state; white remains the independent remote focus. */
+html[data-theme=graphite] .install-badge{background:transparent;border-color:transparent;padding:3px 0;color:#b6b6b6}
+html[data-theme=graphite] .install-badge.installed{background:transparent;border-color:transparent;color:#54df82}
+html[data-theme=graphite] .install-badge.installed .icon{display:none}
+html[data-theme=graphite] .install-badge.installed::before{content:"";width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#1ed760;margin-right:7px}
+html[data-theme=graphite] .install-badge.update-available{background:transparent;border-color:transparent;color:#f5d394}
+html[data-theme=graphite] [data-like-key][aria-pressed=true],html[data-theme=graphite] [data-comment-like][aria-pressed=true]{color:#54df82}
+html[data-theme=graphite] .settings-pane .secondary[aria-pressed=true]:not(.appearance-choice) .button-label{color:#54df82}

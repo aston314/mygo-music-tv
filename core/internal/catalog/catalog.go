@@ -277,7 +277,7 @@ func (c *Catalog) startRefresh() {
 	c.lastAttempt = time.Now()
 	c.flight = make(chan struct{})
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 22*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		result, err := c.fetch(ctx)
 		c.mu.Lock()
@@ -294,7 +294,11 @@ func (c *Catalog) startRefresh() {
 			}
 		} else if len(c.saved.Entries) > 0 {
 			c.saved.Stale = true
-			c.saved.Message = "刷新失败，显示最近成功获取的目录"
+			if errors.Is(err, plugin.ErrPublicMetadataStale) {
+				c.saved.Message = "镜像目录较旧，保留最新本地目录"
+			} else {
+				c.saved.Message = "刷新失败，显示最近成功获取的目录"
+			}
 		}
 		close(c.flight)
 		c.flight = nil
@@ -351,7 +355,7 @@ func (c *Catalog) fetch(ctx context.Context) (Snapshot, error) {
 			older := len(c.saved.Entries) > 0 && result.UpdatedAt.Before(c.saved.UpdatedAt)
 			c.mu.Unlock()
 			if older {
-				return errors.New("public directory is older than local cache")
+				return plugin.ErrPublicMetadataStale
 			}
 		}
 		return e

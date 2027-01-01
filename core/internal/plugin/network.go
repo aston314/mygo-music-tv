@@ -45,12 +45,24 @@ func WithInstallProgress(ctx context.Context, report func(string)) context.Conte
 
 var errGitHubNotFound = errors.New("GitHub resource not found")
 
+// A valid but older snapshot is not a transport outage. Keep testing other
+// routes without marking the reachable gateway temporarily dead.
+var ErrPublicMetadataStale = errors.New("public directory is older than local cache")
+
+const catalogAttemptTimeout = 6 * time.Second
+
 // githubRead retries the entire read, including body validation. A 200 HTML
 // challenge page or a truncated ZIP must not count as a successful gateway.
 func githubRead(ctx context.Context, address, accept, kind string, read func(*http.Response) error) error {
 	routes := []string{}
 	if publicGitHubURL(address) && (!withToken() || kind == "catalog") {
 		for _, proxy := range githubProxies {
+			// These three routes returned valid directory and update JSON in the
+			// 2027-01-01 check. ghfast.top failed TLS on both. Keep it in the
+			// general installer list but do not waste directory refresh time.
+			if kind == "catalog" && proxy == "https://ghfast.top/" {
+				continue
+			}
 			routeHealth.Lock()
 			cooling := time.Now().Before(routeHealth.until[proxy+kind])
 			routeHealth.Unlock()
@@ -74,7 +86,7 @@ func githubRead(ctx context.Context, address, accept, kind string, read func(*ht
 		}
 		limit := 10 * time.Second
 		if kind == "catalog" {
-			limit = 3 * time.Second
+			limit = catalogAttemptTimeout
 		}
 		if kind == "archive" {
 			limit = 3 * time.Minute
@@ -97,7 +109,7 @@ func githubRead(ctx context.Context, address, accept, kind string, read func(*ht
 		if err == nil {
 			return nil
 		}
-		if prefix != "" && !errors.Is(err, errGitHubNotFound) {
+		if prefix != "" && !errors.Is(err, errGitHubNotFound) && !errors.Is(err, ErrPublicMetadataStale) {
 			routeHealth.Lock()
 			routeHealth.until[prefix+kind] = time.Now().Add(5 * time.Minute)
 			routeHealth.Unlock()

@@ -48,6 +48,8 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' setting
    for(const [width,height] of [[960,540],[1280,720],[1920,1080]]){
     await page.setViewportSize({width,height});
     await page.locator('[data-settings-category="display"]').click();
+    expect(await page.locator('.settings-rail').evaluate(n=>getComputedStyle(n).borderRightWidth)).toBe('0px');
+    const offsets=await page.locator('.settings-category').evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect(),l=n.querySelector('.button-label').getBoundingClientRect();return [Math.abs((r.left+r.right-l.left-l.right)/2),Math.abs((r.top+r.bottom-l.top-l.bottom)/2)];}));expect(offsets.every(([x,y])=>x<=1&&y<=1)).toBe(true);
     for(const ids of [['pref-expanded','theme-light','language-zh-CN'],['pref-icons','theme-dark','language-zh-TW']]){
      await page.locator('[data-focus="'+ids[0]+'"]').focus();
      for(const id of ids.slice(1))await step('ArrowDown',id);
@@ -160,4 +162,26 @@ test('graphite is a distinct persistent third theme with flush focus and bounded
  await page.keyboard.press('Escape');await expect.poll(()=>page.locator('#app').evaluate(n=>n.style.backgroundImage)).toBe('');
  await settings(page);await choose(page,'theme','dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.locator('[data-focus="theme-dark"]').focus();await expect(page.locator('[data-focus="theme-dark"]')).toHaveCSS('box-shadow','rgb(183, 245, 215) 0px 0px 0px 4px');
+});
+
+test('graphite plugin market presents install status with a green dot and no idle card ring',async({page})=>{
+ await settings(page);await choose(page,'theme','graphite');
+ await page.route('**/api/catalog*',r=>r.fulfill({json:{entries:[{repository:'fixture/demo',name:'演示',description:'测试已安装状态'},{repository:'other/source',name:'测试插件',description:'测试未安装状态'}]}}));
+ await page.locator('[data-focus="nav-market"]').click();
+ const installed=page.locator('.install-badge.installed'),idle=page.locator('.install-badge.not-installed');await expect(installed).toHaveText('已安装');await expect(idle).toHaveText('未安装');
+ const visual=await installed.evaluate(n=>{const a=getComputedStyle(n),p=getComputedStyle(n,'::before');return {text:a.color,fill:a.backgroundColor,border:a.borderTopColor,dot:p.backgroundColor,width:p.width,height:p.height,radius:p.borderRadius};});
+ expect(visual).toEqual({text:'rgb(84, 223, 130)',fill:'rgba(0, 0, 0, 0)',border:'rgba(0, 0, 0, 0)',dot:'rgb(30, 215, 96)',width:'8px',height:'8px',radius:'50%'});
+ await expect(installed.locator('.icon')).toBeHidden();await expect(idle).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(idle.locator('..').locator('..')).toHaveCSS('border-top-color','rgba(0, 0, 0, 0)');
+ const card=page.locator('.plugin-card.is-installed');await card.focus();await expect(card).toHaveCSS('box-shadow','rgb(246, 246, 246) 0px 0px 0px 4px');
+});
+
+// Translation color follows the active theme without recoloring original text.
+test('graphite translated lyrics use green and light lyrics keep the red active line',async({page})=>{
+ await page.evaluate(()=>{const fixture=document.createElement('div');fixture.id='lyric-color-fixture';fixture.innerHTML='<p class="lyric-line current"><span class="original">Preview A</span><span class="translation">译文预览 A</span></p><p class="lyric-line"><span class="original">Preview B</span><span class="translation">译文预览 B</span></p>';document.querySelector('#app').appendChild(fixture);});
+ for(const [theme,active,inactive,original] of [['light','rgb(199, 40, 62)','rgb(110, 110, 120)',null],['graphite','rgb(84, 223, 130)','rgb(132, 187, 150)','rgb(225, 225, 225)'],['dark','rgb(167, 203, 166)','rgb(167, 203, 166)','rgb(210, 245, 205)']]){
+  await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
+  await expect(page.locator('#lyric-color-fixture .current .translation')).toHaveCSS('color',active);
+  await expect(page.locator('#lyric-color-fixture .lyric-line:not(.current) .translation')).toHaveCSS('color',inactive);
+  if(original)await expect(page.locator('#lyric-color-fixture .current .original')).toHaveCSS('color',original);
+ }
 });

@@ -73,13 +73,19 @@ async function centeredButtons(page,selectors){
     const c=part.getBoundingClientRect(),dy=Math.abs((c.top+c.bottom-r.top-r.bottom)/2/scale),dx=Math.abs((c.left+c.right-r.left-r.right)/2/scale);
     if(dy>.75||n.classList.contains('icon-button')&&dx>.75)errors.push({button:n.getAttribute('data-focus'),part:part.className.baseVal||part.className,dy,dx});
    }
+   if(n.matches('.primary,.secondary,.tool-button,.icon-button,.icon-label,.settings-category')&&!n.matches('.appearance-choice,.menu-option,.track-row,.source-switch')){
+    const content=n.querySelector('.button-content');
+    if(content){const rects=Array.from(content.children).filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect());
+     if(rects.length){const left=Math.min(...rects.map(b=>b.left)),right=Math.max(...rects.map(b=>b.right));const dx=Math.abs((left+right-r.left-r.right)/2/scale);if(dx>.75)errors.push({button:n.getAttribute('data-focus'),part:'action-group-x',dx});}
+    }
+   }
   }
   return errors;
  });
  expect(errors).toEqual([]);
 }
 
-for(const [theme,tv] of [['light',false],['dark',false],['light',true]])test(theme+(tv?' TV':' desktop')+' buttons center SVG and text in home, settings, player and dialogs',async({page},info)=>{
+for(const [theme,tv] of [['light',false],['dark',false],['light',true],['graphite',true]])test(theme+(tv?' TV':' desktop')+' buttons center SVG and text in home, settings, player and dialogs',async({page},info)=>{
  if(tv)await page.addInitScript(()=>{window.MyGoHost={platform:'android-tv'};});
  const accountName='音乐听众的很长账号名称'.repeat(4);
  await page.route('**/call/account',r=>r.fulfill({json:{name:accountName}}));
@@ -92,7 +98,7 @@ for(const [theme,tv] of [['light',false],['dark',false],['light',true]])test(the
   await expect(page.locator('.source-icon')).toBeHidden();
  }
  await page.screenshot({path:info.outputPath(theme+'-home-buttons.png')});
- await page.locator('[data-focus="nav-settings"]').click();await centeredButtons(page,'.icon-label,.appearance-choice');
+ await page.locator('[data-focus="nav-settings"]').click();await centeredButtons(page,'.settings-category,.settings-pane button,.icon-label,.appearance-choice');assert.equal(await page.locator('.settings-rail').evaluate(n=>getComputedStyle(n).borderRightWidth),'0px');
  await page.locator('button[data-theme="'+theme+'"]').focus();await page.screenshot({path:info.outputPath(theme+'-settings-buttons.png')});
  await page.locator('[data-focus="nav-home"]').click();await page.locator('[data-track="0"]').click();
  await expect.poll(async()=>(await(await page.request.get('/api/player')).json()).state).toBe('playing');

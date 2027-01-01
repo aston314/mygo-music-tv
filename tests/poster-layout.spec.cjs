@@ -16,7 +16,7 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' cards w
  await page.route('**/call/search',r=>r.fulfill({json:{playlists,more:false}}));
  await page.route('**/api/catalog*',r=>r.fulfill({json:{entries:[{repository:'very-long-community-author-name-for-music-plugin/online',name:longTitle,description:longSubtitle}]}}));
  await page.goto('/?token='+token);
- for(const theme of ['light','dark']){
+ for(const theme of ['light','dark','graphite']){
   await page.request.post('/api/preferences',{data:{theme,language:'zh-CN'}});await page.reload();
   await expect(page.locator('.album-card')).toHaveCount(44);
   const cards=page.locator('[data-kind="playlist"]');await expect(cards.nth(0).locator('small')).toHaveText('43 首');await expect(cards.nth(1).locator('small')).toHaveCount(0);await expect(cards.nth(2).locator('small')).toHaveText('0 首');await expect(cards.nth(3).locator('small')).toHaveCount(0);
@@ -30,11 +30,11 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' cards w
    const subtitles=await page.locator('.album-card:not([data-kind="playlist"]) small').evaluateAll(nodes=>nodes.map(n=>({style:getComputedStyle(n).textOverflow,nowrap:getComputedStyle(n).whiteSpace,overflow:n.scrollWidth>n.clientWidth,height:n.clientHeight,line:parseFloat(getComputedStyle(n).lineHeight)})));
    expect(subtitles.every(s=>s.style==='ellipsis'&&s.nowrap==='nowrap'&&s.overflow&&s.height<=s.line+1)).toBe(true);
    const grid=page.locator('.album-grid').nth(1),first=grid.locator('.album-card').first();await first.focus();await page.keyboard.press('ArrowRight');await expect(grid.locator('.album-card').nth(1)).toBeFocused();await page.keyboard.press('ArrowDown');await expect(grid.locator('.album-card').nth(columns+1)).toBeFocused();
-   await first.focus();await expect(first).toHaveCSS('box-shadow','none');await expect(first).toHaveCSS('outline-style','none');await expect(first).toHaveCSS('transform','none');const ring=await first.locator('.album-art').evaluate(n=>{const s=getComputedStyle(n,'::after');return {border:s.borderTopWidth,color:s.borderTopColor,edges:[s.top,s.right,s.bottom,s.left],layer:s.zIndex,radius:s.borderRadius,opacity:s.opacity};});expect(ring.opacity).toBe('1');expect(ring.border).toBe('4px');expect(ring.color).toBe(theme==='light'?'rgb(229, 50, 75)':'rgb(183, 245, 215)');expect(ring.edges).toEqual(['-7px','-7px','-7px','-7px']);expect(ring.layer).toBe('1');expect(ring.radius).toBe(theme==='light'?'19px':'16px');
+   await first.focus();await expect(first).toHaveCSS('box-shadow','none');await expect(first).toHaveCSS('outline-style','none');await expect(first).toHaveCSS('transform','none');const ring=await first.locator('.album-art').evaluate(n=>{const s=getComputedStyle(n,'::after');return {border:s.borderTopWidth,color:s.borderTopColor,edges:[s.top,s.right,s.bottom,s.left],layer:s.zIndex,radius:s.borderRadius,opacity:s.opacity};});expect(ring.opacity).toBe('1');expect(ring.border).toBe('4px');expect(ring.color).toBe(theme==='light'?'rgb(229, 50, 75)':theme==='graphite'?'rgb(246, 246, 246)':'rgb(183, 245, 215)');expect(ring.edges).toEqual(Array(4).fill(theme==='graphite'?'-4px':'-7px'));expect(ring.layer).toBe('1');expect(ring.radius).toBe(theme==='light'?'19px':theme==='graphite'?'13px':'16px');if(theme==='graphite'){await expect(first).toHaveCSS('border-top-color','rgba(0, 0, 0, 0)');await expect(first).toHaveCSS('background-color','rgba(0, 0, 0, 0)');await expect(grid.locator('.album-card').nth(1)).toHaveCSS('border-top-color','rgba(0, 0, 0, 0)');await expect(grid.locator('.album-card').nth(1)).toHaveCSS('background-color','rgba(0, 0, 0, 0)');}
    const square=await first.locator('.album-art').evaluate(n=>{const r=n.getBoundingClientRect();return Math.abs(r.width-r.height)<1;});expect(square).toBe(true);
    await cards.first().focus();if(width===960||width===1920)await page.screenshot({path:info.outputPath('card-text-'+theme+'-'+width+'.png')});
   }
-  await page.locator('[data-focus="nav-market"]').click();await expect(page.locator('.plugin-card')).toHaveCount(1);
+  await page.locator('[data-focus="nav-market"]').click();await expect(page.locator('.plugin-card')).toHaveCount(1);if(theme==='graphite')await expect(page.locator('.plugin-card')).toHaveCSS('border-top-color','rgba(0, 0, 0, 0)');
   await expect(page.locator('.card-name')).toHaveText(longTitle);await expect(page.locator('.card-name')).toHaveCSS('white-space','normal');
   const plugin=await page.locator('.plugin-card').evaluate(n=>{const title=n.querySelector('.card-name'),description=n.querySelector('.card-description');return {titleLines:title.clientHeight/parseFloat(getComputedStyle(title).lineHeight),inside:title.scrollWidth<=title.clientWidth+1,subtitle:getComputedStyle(description).textOverflow,descriptionHeight:description.clientHeight,line:parseFloat(getComputedStyle(description).lineHeight)};});
   expect(plugin.titleLines).toBeGreaterThan(1);expect(plugin.inside).toBe(true);expect(plugin.subtitle).toBe('ellipsis');expect(plugin.descriptionHeight).toBeLessThanOrEqual(plugin.line+1);
@@ -52,7 +52,7 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' poster 
  await page.route('**/poster-test.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#9ca9c1"/><circle cx="200" cy="200" r="124" fill="#dce2ec"/><circle cx="200" cy="200" r="78" fill="#9ca9c1"/><circle cx="200" cy="200" r="12" fill="#dce2ec"/></svg>'}));
  await page.route('**/call/home',route=>route.fulfill({json:{sections:[{title:'专辑精选',albums}]}}));
  await page.goto('/?token='+token);await expect(page.locator('.album-card')).toHaveCount(18);
- for(const theme of ['light','dark']){
+ for(const theme of ['light','dark','graphite']){
   await page.request.post('/api/preferences',{data:{theme,sidebar:'expanded'}});await page.reload();await expect(page.locator('.album-card')).toHaveCount(18);
   for(const [width,height,columns] of [[960,540,3],[1280,720,4],[1536,864,4],[1920,1080,5],[2560,1440,6],[1920,800,5],[928,696,3]]){
    await page.setViewportSize({width,height});

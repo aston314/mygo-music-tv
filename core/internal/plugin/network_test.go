@@ -35,7 +35,7 @@ func networkTest(t *testing.T, f installerTransport) {
 	})
 }
 
-func TestPublicCatalogRetriesInvalidBodiesAndUsesFourProxiesBeforeDirect(t *testing.T) {
+func TestPublicCatalogRetriesInvalidBodiesAndUsesThreeVerifiedProxiesBeforeDirect(t *testing.T) {
 	var hosts []string
 	networkTest(t, func(r *http.Request) (*http.Response, error) {
 		if r.Header.Get("Authorization") != "" {
@@ -71,7 +71,7 @@ func TestPublicCatalogRetriesInvalidBodiesAndUsesFourProxiesBeforeDirect(t *test
 	if _, err := ReadPublicJSON(context.Background(), address, 1024, validate); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(hosts, []string{"gh-proxy.com", "v4.gh-proxy.org", "gh-proxy.org", "ghfast.top", "raw.githubusercontent.com"}) {
+	if !reflect.DeepEqual(hosts, []string{"gh-proxy.com", "v4.gh-proxy.org", "gh-proxy.org", "raw.githubusercontent.com"}) {
 		t.Fatal(hosts)
 	}
 	hosts = nil
@@ -191,4 +191,26 @@ func TestGitHubCredentialsAndCancellationStayLocal(t *testing.T) {
 			t.Fatal(e)
 		}
 	})
+}
+
+func TestStalePublicMetadataKeepsReachableRoutesAvailable(t *testing.T) {
+	var hosts []string
+	networkTest(t, func(r *http.Request) (*http.Response, error) {
+		hosts = append(hosts, r.URL.Host)
+		if r.Header.Get("Authorization") != "" {
+			t.Fatal("unexpected credential")
+		}
+		return installerResponse(r, 200, []byte(`{"schema":1}`)), nil
+	})
+	address := "https://raw.githubusercontent.com/owner/repo/main/catalog.json"
+	for i := 0; i < 2; i++ {
+		hosts = nil
+		_, err := ReadPublicJSON(context.Background(), address, 1024, func([]byte) error { return ErrPublicMetadataStale })
+		if !errors.Is(err, ErrPublicMetadataStale) {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(hosts, []string{"gh-proxy.com", "v4.gh-proxy.org", "gh-proxy.org", "raw.githubusercontent.com"}) {
+			t.Fatal(hosts)
+		}
+	}
 }

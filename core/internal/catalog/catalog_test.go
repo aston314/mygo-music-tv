@@ -221,7 +221,7 @@ func TestSlowOfficialDirectoryFallsBackWithoutLosingMirrorTimestamp(t *testing.T
 	c.saved.UpdatedAt = now.Add(time.Second)
 	c.mu.Unlock()
 	again, err := c.Get(context.Background(), true)
-	if err != nil || !again.Stale || !again.UpdatedAt.Equal(now.Add(time.Second)) {
+	if err != nil || !again.Stale || !again.UpdatedAt.Equal(now.Add(time.Second)) || again.Message != "镜像目录较旧，保留最新本地目录" {
 		t.Fatal("newer cache replaced", again, err)
 	}
 }
