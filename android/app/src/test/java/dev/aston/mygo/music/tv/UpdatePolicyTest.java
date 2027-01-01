@@ -49,4 +49,21 @@ public class UpdatePolicyTest {
         String url = "https://github.com/aston314/my-music-release/releases/download/v0.2.7/mygo-music-tv-0.2.7.apk";
         UpdatePolicy.validate("app", 9, "0.2.7", 23, 100, sha, url, "app", 9, "0.2.7");
     }
+    @Test public void hourlyForegroundAndPerVersionPrompt() {
+        assertEquals(3600000L,UpdatePolicy.CHECK_INTERVAL);
+        assertEquals(86400000L,UpdatePolicy.APK_RETENTION);
+        assertFalse(UpdatePolicy.shouldCheck(false,false,true,100,0));
+        assertFalse(UpdatePolicy.shouldCheck(true,true,true,100,0));
+        assertTrue(UpdatePolicy.shouldCheck(true,false,false,100+UpdatePolicy.CHECK_INTERVAL,100));
+        assertTrue(UpdatePolicy.shouldCheck(true,false,true,101,100));
+        assertFalse(UpdatePolicy.shouldNotify(20,0,true,false));
+        assertTrue(UpdatePolicy.shouldNotify(21,20,false,false));
+        assertTrue(UpdatePolicy.shouldNotify(20,0,true,true));
+    }
+    @Test public void knownUpdateSurvivesStaleMirror() {
+        assertFalse(UpdatePolicy.acceptsCatalog(18,17,19,0,false));
+        assertTrue(UpdatePolicy.acceptsCatalog(18,17,19,0,true));
+        assertEquals(19,UpdatePolicy.nextRollbackFence(0,19,18,true));
+        assertFalse(UpdatePolicy.acceptsCatalog(19,17,18,19,false));
+    }
 }

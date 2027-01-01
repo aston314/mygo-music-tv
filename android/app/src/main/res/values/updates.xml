@@ -77,5 +77,21 @@
         <item>"系统无法打开安装确认界面"</item>
         <item>"更新下载源尚未启用"</item>
         <item>"更新信息无法读取，请稍后重试"</item>
+        <item>"更新线路响应超时"</item>
+        <item>"更新线路未返回完整探测数据"</item>
+        <item>"更新线路没有返回安装包数据"</item>
+        <item>"更新线路持续低速，正在切换线路"</item>
+        <item>"更新镜像尚未刷新"</item>
+        <item>"同一版本的更新信息不一致"</item>
+        <item>"需要官方直连确认版本兼容性"</item>
+        <item>"检查失败，保留已发现的新版本 "</item>
+        <item>"所有更新线路均失败（含 GitHub 直连）："</item>
+        <item>"GitHub 直连失败："</item>
+        <item>"其他代理均未成功，"</item>
+        <item>"正在通过 GitHub 直连"</item>
+        <item>"正在通过代理 "</item>
+        <item>"检测可用更新线路"</item>
+        <item>"下载安装包"</item>
+        <item>"检查更新"</item>
     </string-array>
 </resources>

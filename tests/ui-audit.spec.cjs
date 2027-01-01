@@ -40,12 +40,12 @@ test('source settings expose only supported account operations and keep manageme
  let supported=false,signedIn=false;
  await page.route('**/api/sources',async r=>{const response=await r.fetch(),list=await response.json();Object.assign(list[0].capabilities,{account:supported,signIn:supported,signOut:supported});await r.fulfill({json:list});});
  await page.route('**/call/account',r=>r.fulfill({json:signedIn?{name:'测试听众'}:null}));
- await boot(page);await page.locator('[data-focus="nav-settings"]').click();
+ await boot(page);await page.locator('[data-focus="nav-settings"]').click();await page.locator('[data-settings-category="source"]').click();
  await expect(page.locator('#source-settings-actions')).toContainText('无需登录');await expect(page.locator('[data-action="login"]')).toHaveCount(0);
  await expect(page.locator('[data-action="uninstall"]')).toHaveCount(0);await page.locator('[data-action="manage-source"]').click();
  await expect(page.locator('[data-action="cancel"]')).toBeFocused();await expect(page.locator('[data-action="signout"]')).toHaveCount(0);
  await page.locator('[data-action="uninstall"]').click();await expect(page.locator('[data-action="cancel"]')).toBeFocused();await page.keyboard.press('Escape');await page.keyboard.press('Escape');
- supported=true;await page.reload();await page.locator('[data-focus="nav-settings"]').click();await expect(page.locator('[data-action="login"]')).toBeVisible();
+ supported=true;await page.reload();await page.locator('[data-focus="nav-settings"]').click();await page.locator('[data-settings-category="source"]').click();await expect(page.locator('[data-action="login"]')).toBeVisible();
  await page.locator('[data-action="manage-source"]').click();await expect(page.locator('.modal')).toHaveAttribute('aria-label','管理音乐源');await expect(page.locator('[data-action="signout"]')).toHaveCount(0);await page.keyboard.press('Escape');
  signedIn=true;await page.locator('[data-action="manage-source"]').click();await expect(page.locator('[data-action="signout"]')).toBeVisible();await expect(page.locator('[data-action="cancel"]')).toBeFocused();
 });
@@ -135,7 +135,7 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' revised
    const bounds=await page.locator('[data-catalog="0"]').evaluate(n=>{const r=n.getBoundingClientRect(),c=n.closest('#content').getBoundingClientRect(),b=n.querySelector('.card-bottom').getBoundingClientRect();return {inside:r.left>=c.left&&r.right<=c.right&&r.top>=c.top&&r.bottom<=c.bottom,bottom:b.bottom<=c.bottom};});
    expect(bounds.inside).toBe(true);expect(bounds.bottom).toBe(true);
    await page.screenshot({path:info.outputPath(theme+'-market-'+width+'x'+height+'.png')});
-   await page.locator('[data-focus="nav-settings"]').click();await page.locator('[data-action="manage-source"]').focus();
+   await page.locator('[data-focus="nav-settings"]').click();await page.locator('[data-settings-category="source"]').click();await page.locator('[data-action="manage-source"]').focus();
    const aligned=await page.locator('#source-settings-actions button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));expect(Math.max(...aligned)-Math.min(...aligned)).toBeLessThan(1);
    await page.screenshot({path:info.outputPath(theme+'-settings-'+width+'x'+height+'.png')});
   }

@@ -29,13 +29,13 @@ for(const sidebar of ['expanded','icons'])test('dark sidebar and settings keep r
  for(const target of ['[data-focus="nav-home"]','#source-switch']){
   const control=page.locator(target);await control.focus();
   const style=await control.evaluate(n=>{const s=getComputedStyle(n);return {outline:s.outlineStyle,radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
-  expect(style.outline).toBe('none');expect(style.radius).toBeGreaterThan(0);expect(style.shadow).toContain('rgb(183, 245, 215) 0px 0px 0px 6px');
+  expect(style.outline).toBe('none');expect(style.radius).toBeGreaterThan(0);expect(style.shadow).toBe('rgb(183, 245, 215) 0px 0px 0px 4px');
  }
  await page.locator('[data-focus="nav-settings"]').click();
  for(const target of ['button[data-pref="'+sidebar+'"]','button[data-theme="dark"]','button[data-language="zh-CN"]']){
   const control=page.locator(target);await control.focus();
   const style=await control.evaluate(n=>{const s=getComputedStyle(n);return {outline:s.outlineStyle,radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
-  expect(style.outline).toBe('none');expect(style.radius).toBeGreaterThan(0);expect(style.shadow).toContain('rgb(183, 245, 215) 0px 0px 0px 6px');
+  expect(style.outline).toBe('none');expect(style.radius).toBeGreaterThan(0);expect(style.shadow).toBe('rgb(183, 245, 215) 0px 0px 0px 4px');
  }
  await page.screenshot({path:info.outputPath('dark-rounded-settings.png')});
 });

@@ -47,19 +47,23 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' setting
    expect(await page.locator('.appearance-choices button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-theme')))).toEqual(['light','dark']);
    for(const [width,height] of [[960,540],[1280,720],[1920,1080]]){
     await page.setViewportSize({width,height});
-    for(const ids of [['pref-expanded','play-mode','quality-standard','theme-light','language-zh-CN','login'],['pref-icons','translation-setting','quality-high','theme-dark','language-zh-TW','manage-source']]){
+    await page.locator('[data-settings-category="display"]').click();
+    for(const ids of [['pref-expanded','theme-light','language-zh-CN'],['pref-icons','theme-dark','language-zh-TW']]){
      await page.locator('[data-focus="'+ids[0]+'"]').focus();
      for(const id of ids.slice(1))await step('ArrowDown',id);
      for(const id of ids.slice(0,-1).reverse())await step('ArrowUp',id);
     }
     await page.locator('[data-focus="theme-light"]').focus();await step('ArrowRight','theme-dark');await step('ArrowRight','theme-dark');await step('ArrowLeft','theme-light');
-    await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-focus="nav-settings"]')).toBeFocused();await step('ArrowRight','theme-light');
-    await step('ArrowDown','language-zh-CN');await step('ArrowRight','language-zh-TW');await step('ArrowUp','theme-dark');
-    await page.locator('[data-focus="quality-lossless"]').focus();await step('ArrowDown','theme-dark');
+    await step('ArrowLeft','settings-category-display');await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-focus="nav-settings"]')).toBeFocused();await step('ArrowRight','settings-category-display');
+    await step('ArrowDown','settings-category-playback');await step('ArrowRight','play-mode');
+    await step('ArrowDown','quality-standard');await step('ArrowRight','quality-high');await step('ArrowRight','quality-lossless');
+    await step('ArrowDown','quality-lossless');
+    await page.locator('[data-settings-category="source"]').click();await page.locator('[data-focus="login"]').focus();await step('ArrowRight','manage-source');
+    await page.locator('[data-settings-category="system"]').click();expect(await page.locator('.settings-rail button').last().getAttribute('data-settings-category')).toBe('system');
    }
   }
   await page.route('**/api/sources',async route=>{const response=await route.fetch(),sources=await response.json();Object.assign(sources[0].capabilities,{account:false,signIn:false});await route.fulfill({json:sources});});
-  await page.reload();await settings(page);await page.locator('[data-focus="language-zh-TW"]').focus();await step('ArrowDown','manage-source');await step('ArrowDown','setting-0');await step('ArrowUp','manage-source');
+  await page.reload();await settings(page);await page.locator('[data-settings-category="source"]').click();await page.locator('[data-focus="manage-source"]').focus();await step('ArrowDown','setting-0');await step('ArrowUp','manage-source');
   await page.locator('[data-focus="save-0"]').focus();await step('ArrowDown','save-0');
  }finally{await context.close();}
 });
@@ -84,7 +88,7 @@ for(const theme of ['dark','light'])for(const language of ['zh-CN','zh-TW'])test
   const result=await page.locator('button[data-theme="'+theme+'"]').evaluate(n=>{const r=n.getBoundingClientRect(),parent=n.closest('#content').getBoundingClientRect(),s=getComputedStyle(n);return{inside:r.left>=parent.left&&r.right<=parent.right&&r.top>=parent.top&&r.bottom<=parent.bottom,outline:s.outlineStyle,width:s.outlineWidth,shadow:s.boxShadow,clipped:n.scrollWidth>n.clientWidth};});
   expect(result.inside).toBe(true);expect(result.clipped).toBe(false);
   if(theme==='light'){expect(result.outline).toBe('none');expect(result.shadow).toBe('rgb(229, 50, 75) 0px 0px 0px 4px');}
-  else{expect(result.outline).toBe('none');expect(result.shadow).toContain('rgb(183, 245, 215) 0px 0px 0px 6px');}
+  else{expect(result.outline).toBe('none');expect(result.shadow).toBe('rgb(183, 245, 215) 0px 0px 0px 4px');}
   await page.keyboard.press('ArrowDown');expect(await page.evaluate(()=>!!document.activeElement.getAttribute('data-focus'))).toBe(true);
  }
  await page.setViewportSize({width:1280,height:720});await page.locator('[data-language="'+language+'"]').focus();

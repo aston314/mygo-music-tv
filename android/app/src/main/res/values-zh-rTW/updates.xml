@@ -77,5 +77,21 @@
         <item>"系統無法開啟安裝確認介面"</item>
         <item>"更新下載來源尚未啟用"</item>
         <item>"更新資訊無法讀取，請稍後重試"</item>
+        <item>"更新線路回應逾時"</item>
+        <item>"更新線路未回傳完整探測資料"</item>
+        <item>"更新線路未回傳安裝套件資料"</item>
+        <item>"更新線路持續低速，正在切換線路"</item>
+        <item>"更新鏡像尚未重新整理"</item>
+        <item>"相同版本的更新資訊不一致"</item>
+        <item>"需要官方直接連線確認版本相容性"</item>
+        <item>"檢查失敗，保留已發現的新版本 "</item>
+        <item>"所有更新線路均失敗（含 GitHub 直接連線）："</item>
+        <item>"GitHub 直接連線失敗："</item>
+        <item>"其他代理均未成功，"</item>
+        <item>"正在透過 GitHub 直接連線"</item>
+        <item>"正在透過代理 "</item>
+        <item>"偵測可用更新線路"</item>
+        <item>"下載安裝套件"</item>
+        <item>"檢查更新"</item>
     </string-array>
 </resources>

@@ -70,11 +70,11 @@ test('resizing restores the focused sidebar and content action inside their scro
   await expect(settings).toBeFocused(); await expect.poll(()=>inside('[data-focus="nav-settings"]')).toBe(true);
   await settings.click(); await page.setViewportSize({width:1280,height:960});
   await expect.poll(()=>page.locator('#stage').evaluate(n=>Math.round(n.getBoundingClientRect().height))).toBe(960);
-  const action=page.locator('[data-action="app-check-update"]'); await action.focus();
+  await page.locator('[data-settings-category="system"]').click();const action=page.locator('[data-action="app-check-update"]'); await action.focus();
   await page.setViewportSize({width:1280,height:720});
   await expect.poll(()=>page.locator('#stage').evaluate(n=>Math.round(n.getBoundingClientRect().height))).toBe(720);
   await expect(action).toBeFocused(); await expect.poll(()=>inside('[data-action="app-check-update"]')).toBe(true);
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-settings-category="system"]')).toBeFocused();await page.keyboard.press('ArrowLeft');
   expect(await page.evaluate(()=>document.querySelector('#nav').contains(document.activeElement))).toBe(true);
 });
 

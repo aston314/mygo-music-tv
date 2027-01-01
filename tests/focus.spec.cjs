@@ -179,7 +179,7 @@ test('a delayed sidebar preference save cannot pull focus back from the footer',
  let release,started=false;const gate=new Promise(resolve=>release=resolve);
  await page.route('**/api/preferences',async route=>{if(route.request().method()!=='POST')return route.continue();started=true;await gate;const response=await route.fetch();await route.fulfill({response});});
  await page.locator('[data-pref="icons"]').click();await expect.poll(()=>started).toBe(true);
- await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-pref="expanded"]')).toBeFocused();await page.keyboard.press('ArrowLeft');
+ await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-pref="expanded"]')).toBeFocused();await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-settings-category="display"]')).toBeFocused();await page.keyboard.press('ArrowLeft');
  await expect(page.locator('[data-focus="nav-settings"]')).toBeFocused();await page.keyboard.press('ArrowDown');await expect(page.locator('[data-focus="nav-settings"]')).toBeFocused();
  await page.locator('[data-focus="nav-home"]').click();await page.locator('#open-player').focus();
  release();await expect(page.locator('#app')).toHaveClass('icons');await expect(page.locator('#open-player')).toBeFocused();

@@ -22,11 +22,11 @@ test('quality choices persist without interrupting current playback and remain u
  await page.locator('[data-track="0"]').click();await expect.poll(async()=>(await player(page)).state).toBe('playing');
  await page.locator('#toggle').click();const before=await player(page);
  await page.locator('[data-focus="nav-settings"]').click();
- const choice=page.locator('[data-quality="lossless"]');await choice.click();await expect(choice).toHaveAttribute('aria-pressed','true');await expect(choice).toBeFocused();
+ await page.locator('[data-settings-category="playback"]').click();const choice=page.locator('[data-quality="lossless"]');await choice.click();await expect(choice).toHaveAttribute('aria-pressed','true');await expect(choice).toBeFocused();
  const unchanged=await player(page);expect(unchanged.generation).toBe(before.generation);expect(unchanged.media).toBe(before.media);expect(unchanged.quality).toBe('high');
- await page.locator('[data-language="zh-TW"]').click();await expect(choice).toHaveText('無損音質');await choice.focus();
+ await page.locator('[data-settings-category="display"]').click();await page.locator('[data-language="zh-TW"]').click();await page.locator('[data-settings-category="playback"]').click();await expect(choice).toHaveText('無損音質');await choice.focus();
  await page.screenshot({path:info.outputPath('quality-light-720.png')});
- await page.reload();await page.locator('[data-focus="nav-settings"]').click();await expect(choice).toHaveAttribute('aria-pressed','true');
+ await page.reload();await page.locator('[data-focus="nav-settings"]').click();await page.locator('[data-settings-category="playback"]').click();await expect(choice).toHaveAttribute('aria-pressed','true');
  await page.request.post('/api/player/control',{data:{action:'retry'}});await expect.poll(async()=>(await player(page)).quality).toBe('lossless');
  await page.request.post('/api/player/control',{data:{action:'pause'}});
 });

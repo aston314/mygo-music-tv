@@ -29,7 +29,9 @@ import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.security.MessageDigest;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -51,12 +53,12 @@ final class AppUpdater {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final AtomicInteger generation = new AtomicInteger();
     private final File directory, partial, apk;
-    private volatile HttpURLConnection connection;
+    private final UpdateTransport transport = new UpdateTransport("MyGoMusicTV/" + BuildConfig.VERSION_NAME);
     private volatile boolean destroyed;
     private volatile String snapshot = "{}";
-    private boolean started, checking, downloading, promptAllowed, manualPrompt, promptCheckPending;
+    private boolean started, checking, downloading, promptAllowed, manualPrompt, promptCheckPending, downloadPending;
     private Manifest latest;
-    private String state = "idle", message = "";
+    private String state = "idle", message = "", proxy;
     private long downloaded;
     private AlertDialog dialog;
     private ProgressBar progress;
@@ -71,11 +73,15 @@ final class AppUpdater {
     AppUpdater(Activity activity, Host host) {
         this.activity = activity; this.host = host;
         preferences = activity.getSharedPreferences("MyGoAppUpdates", Activity.MODE_PRIVATE);
+        int legacy = preferences.getInt("dismissed_code", 0);
+        if (legacy > 0) preferences.edit().putBoolean("notified_" + legacy, true).remove("dismissed_code").apply();
+        proxy = preferences.getString("proxy", null);
+        try { if (proxy != null) proxy = UpdatePolicy.proxyPrefix(proxy); } catch (IllegalArgumentException invalid) { proxy = null; }
         directory = new File(activity.getCacheDir(), "app-updates");
         partial = new File(directory, "update.part"); apk = new File(directory, "update.apk");
         try { latest = new Manifest(new JSONObject(preferences.getString("manifest", "{}")), activity.getPackageName()); }
         catch (Exception invalid) { latest = null; }
-        if (latest != null && latest.code > BuildConfig.VERSION_CODE && latest.minSdk <= Build.VERSION.SDK_INT) state = "available";
+        if (hasCompatibleUpdate()) { state = "available"; message = "发现新版本 " + latest.name; }
         IntentFilter installResultFilter = new IntentFilter(UpdateInstallReceiver.ACTION_RESULT);
         ContextCompat.registerReceiver(activity, installResultReceiver, installResultFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
         installResultReceiverRegistered = true;
@@ -99,9 +105,26 @@ final class AppUpdater {
         }
     }
 
+    private boolean hasCompatibleUpdate() {
+        return supported() && latest != null && UpdatePolicy.compatibleUpdate(latest.code, latest.minSdk, BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT);
+    }
+
     final class Bridge {
         @JavascriptInterface public String getStatus() { return host.trusted() ? snapshot : "{}"; }
         @JavascriptInterface public void check() { if (host.trusted()) activity.runOnUiThread(() -> checkNow(true)); }
+        @JavascriptInterface public void checkDue() { if (host.trusted()) activity.runOnUiThread(() -> { checkNow(false); maybePrompt(); }); }
+        @JavascriptInterface public void setProxy(String value) {
+            if (!host.trusted()) return;
+            activity.runOnUiThread(() -> {
+                if (checking || downloading || downloadPending || "installing".equals(state)) return;
+                try {
+                    proxy = "auto".equals(value) ? null : UpdatePolicy.proxyPrefix(value);
+                    SharedPreferences.Editor edit=preferences.edit();
+                    if(proxy==null)edit.remove("proxy");else edit.putString("proxy",proxy);
+                    edit.apply(); publish();
+                } catch (IllegalArgumentException invalid) { message = invalid.getMessage(); publish(); }
+            });
+        }
         @JavascriptInterface public void install() {
             if (host.trusted()) activity.runOnUiThread(() -> {
                 if (latest != null && "ready".equals(state)) launchInstaller(latest);
@@ -117,11 +140,7 @@ final class AppUpdater {
         started = true;
         worker.execute(this::cleanupCache);
         if (!supported()) { state = "unsupported"; message = BuildConfig.DEBUG ? "调试版不覆盖更新，请使用正式版" : "更新下载源尚未启用"; publish(); return; }
-        long now = System.currentTimeMillis();
-        if (UpdatePolicy.automaticCheckDue(now, preferences.getLong("last_auto_attempt", 0))) {
-            preferences.edit().putLong("last_auto_attempt", now).apply();
-            checkNow(false);
-        }
+        checkNow(false);
     }
 
     private void cleanupCache() {
@@ -131,7 +150,7 @@ final class AppUpdater {
             if (apk.isFile()) {
                 PackageInfo info = activity.getPackageManager().getPackageArchiveInfo(apk.getPath(), 0);
                 if (info == null || info.versionCode <= BuildConfig.VERSION_CODE
-                        || System.currentTimeMillis() - apk.lastModified() > UpdatePolicy.CHECK_INTERVAL) apk.delete();
+                        || System.currentTimeMillis() - apk.lastModified() > UpdatePolicy.APK_RETENTION) apk.delete();
                 Manifest target = latest;
                 if (apk.isFile() && target != null && apk.length() == target.bytes && info != null && info.versionCode == target.code) {
                     try {
@@ -157,30 +176,81 @@ final class AppUpdater {
     }
 
     private void checkNow(boolean manual) {
-        if (destroyed || downloading || checking || "installing".equals(state) || !supported()
-                || preferences.getBoolean("waiting_permission", false)
-                || preferences.getBoolean("waiting_installer", false)) return;
+        if (destroyed || !started || !host.trusted() || !supported()) return;
+        if (manual && checking && host.foreground()) { manualPrompt = true; return; }
+        boolean busy = downloading || checking || dialog != null || "installing".equals(state) || preferences.getBoolean("waiting_permission", false) || preferences.getBoolean("waiting_installer", false) || promptCheckPending || downloadPending;
+        long now = System.currentTimeMillis();
+        // Record attempts (including manual and failed checks), not just successes.
+        long lastAttempt = Math.max(preferences.getLong("last_attempt", 0), preferences.getLong("last_auto_attempt", 0));
+        if (!UpdatePolicy.shouldCheck(host.foreground(), busy, manual, now, lastAttempt)) return;
+        preferences.edit().putLong("last_attempt", now).remove("last_auto_attempt").apply();
         checking = true; manualPrompt = manual; state = "checking"; message = "正在检查更新…"; publish();
         final int epoch = generation.incrementAndGet();
+        final String selectedProxy = proxy;
+        final Manifest known = latest;
+        final int knownCode = known == null ? BuildConfig.VERSION_CODE : known.code;
+        final int fence = preferences.getInt("rollback_fence", 0);
         worker.execute(() -> {
             Manifest result = null;
+            boolean authoritative = false;
             String error = "暂时无法连接更新服务，请稍后重试";
-            String origin = UpdatePolicy.manifestUrl() + "?check=" + System.currentTimeMillis();
-            for (String source : UpdatePolicy.sources(origin)) {
-                if (!valid(epoch)) return;
-                try {
-                    result = new Manifest(new JSONObject(readManifest(source, epoch)), activity.getPackageName());
-                    break;
-                } catch (Exception failure) { error = friendly(failure); }
-            }
+            String origin = UpdatePolicy.manifestUrl() + "?check=" + now;
+            String recent = recentRoute("manifest", selectedProxy);
+            UpdateTransport.Guard guard = () -> ensureValid(epoch);
+            UpdateTransport.Work<CheckResult> read = attempt -> {
+                boolean direct = attempt.source.equals(origin);
+                Manifest candidate = new Manifest(new JSONObject(readManifest(attempt)), activity.getPackageName());
+                if (!UpdatePolicy.acceptsCatalog(candidate.code, BuildConfig.VERSION_CODE, knownCode, fence, direct))
+                    throw new IOException("更新镜像尚未刷新");
+                if (known != null && candidate.code == known.code &&
+                        (!candidate.name.equals(known.name) || candidate.bytes != known.bytes ||
+                        !candidate.sha256.equals(known.sha256) || candidate.minSdk != known.minSdk))
+                    throw new IOException("同一版本的更新信息不一致");
+                // A mirror cannot withdraw a known compatible update. The direct
+                // catalog is authoritative when mirror results are stale/incompatible.
+                if (!direct && known != null && UpdatePolicy.compatibleUpdate(known.code, known.minSdk,
+                        BuildConfig.VERSION_CODE, Build.VERSION.SDK_INT) && candidate.minSdk > Build.VERSION.SDK_INT)
+                    throw new IOException("需要官方直连确认版本兼容性");
+                return new CheckResult(candidate, direct);
+            };
+            int count = UpdatePolicy.sources(origin, selectedProxy).length, index = 0;
+            try {
+                for (List<String> batch : UpdateRoutes.batches(origin, selectedProxy, recent)) {
+                    ensureValid(epoch);
+                    boolean direct = batch.get(0).equals(origin);
+                    publishAttempt("检查更新", index, count, direct, epoch, false);
+                    index += batch.size();
+                    try {
+                        List<UpdateTransport.Result<CheckResult>> accepted;
+                        if (batch.size() == 1) accepted = Collections.singletonList(
+                                transport.request(batch.get(0), guard, UpdateRoutes.MANIFEST_MS, read));
+                        else accepted = transport.batch(batch, guard, UpdateRoutes.MANIFEST_MS, true, read);
+                        if (!accepted.isEmpty()) {
+                            UpdateTransport.Result<CheckResult> winner = accepted.get(0);
+                            result = winner.value.manifest;
+                            authoritative = winner.value.direct;
+                            rememberRoute("manifest", origin, winner.source, epoch);
+                            break;
+                        }
+                    } catch (Exception failure) { ensureValid(epoch); error = friendly(failure); }
+                }
+            } catch (Exception cancelled) { if (!valid(epoch)) return; error = friendly(cancelled); }
+            if (result == null) error = UpdatePolicy.failedRoutes(selectedProxy, error);
             final Manifest response = result;
+            final boolean direct = authoritative;
             final String failure = error;
             activity.runOnUiThread(() -> {
                 if (!valid(epoch)) return;
                 checking = false;
-                if (response == null) { state = "error"; message = "检查失败：" + failure; publish(); return; }
+                if (response == null) {
+                    if (hasCompatibleUpdate()) {
+                        state = verifiedApkCode == latest.code ? "ready" : "available"; message = "检查失败，保留已发现的新版本 " + latest.name + "：" + failure;
+                    } else { state = "error"; message = "检查失败：" + failure; }
+                    publish(); maybePrompt(); return;
+                }
                 latest = response;
-                preferences.edit().putString("manifest", response.json.toString()).apply();
+                preferences.edit().putString("manifest", response.json.toString())
+                        .putInt("rollback_fence", UpdatePolicy.nextRollbackFence(fence, knownCode, response.code, direct)).apply();
                 if (response.minSdk > Build.VERSION.SDK_INT) { state = "incompatible"; message = "新版本需要更高版本的 Android"; }
                 else if (response.code > BuildConfig.VERSION_CODE && verifiedApkCode == response.code) { state = "ready"; message = "更新包已验证，可继续安装"; }
                 else if (response.code > BuildConfig.VERSION_CODE) { state = "available"; message = "发现新版本 " + response.name; }
@@ -190,44 +260,63 @@ final class AppUpdater {
         });
     }
 
-    private String readManifest(String source, int epoch) throws Exception {
-        HttpURLConnection request = open(source, epoch);
-        try (InputStream stream = request.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+    private static final class CheckResult {
+        final Manifest manifest;
+        final boolean direct;
+        CheckResult(Manifest manifest, boolean direct) { this.manifest = manifest; this.direct = direct; }
+    }
+
+    private void publishAttempt(String operation, int index, int count, boolean direct, int epoch, boolean download) {
+        String route = UpdatePolicy.attemptMessage(operation, index, count, direct);
+        activity.runOnUiThread(() -> {
+            if (!valid(epoch) || (download ? !downloading : !checking)) return;
+            if (download) downloaded = 0;
+            message = route;
+            publish();
+            if (download && progress != null) { progress.setIndeterminate(true); progress.setProgress(0); }
+            if (download && progressText != null) progressText.setText(text(message));
+        });
+    }
+
+    private String recentRoute(String kind, String selected) {
+        return UpdateRoutes.recent(preferences.getString("update_route_" + kind, ""),
+                preferences.getLong("update_route_time_" + kind, 0), System.currentTimeMillis(), selected);
+    }
+
+    private void rememberRoute(String kind, String origin, String source, int epoch) throws IOException {
+        ensureValid(epoch);
+        preferences.edit().putString("update_route_" + kind, UpdateRoutes.prefix(origin, source))
+                .putLong("update_route_time_" + kind, System.currentTimeMillis()).apply();
+    }
+
+    private String readManifest(UpdateTransport.Attempt attempt) throws Exception {
+        HttpURLConnection request = attempt.open();
+        try (InputStream stream = attempt.stream(request); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096]; int count;
             while ((count = stream.read(buffer)) != -1) {
-                ensureValid(epoch);
+                attempt.check();
                 if (output.size() + count > 65536) throw new IOException("版本信息超过大小限制");
                 output.write(buffer, 0, count);
             }
+            attempt.check();
             return output.toString("UTF-8");
-        } finally { request.disconnect(); if (connection == request) connection = null; }
+        }
     }
 
-    private HttpURLConnection open(String source, int epoch) throws Exception {
-        URL url = new URL(source);
-        for (int redirect = 0; redirect < 6; redirect++) {
-            ensureValid(epoch);
-            if (!"https".equals(url.getProtocol()) || url.getUserInfo() != null) throw new IOException("更新连接必须使用 HTTPS");
-            HttpURLConnection request = (HttpURLConnection) url.openConnection();
-            connection = request;
-            request.setConnectTimeout(8000); request.setReadTimeout(15000);
-            request.setInstanceFollowRedirects(false); request.setUseCaches(false);
-            request.setRequestProperty("Cache-Control", "no-cache");
-            request.setRequestProperty("Accept-Encoding", "identity");
-            request.setRequestProperty("User-Agent", "MyGoMusicTV/" + BuildConfig.VERSION_NAME);
-            int code;
-            try { code = request.getResponseCode(); }
-            catch (Exception failure) { request.disconnect(); throw failure; }
-            ensureValid(epoch);
-            if (code >= 300 && code <= 399) {
-                String location = request.getHeaderField("Location"); request.disconnect();
-                if (location == null) throw new IOException("下载重定向缺少地址");
-                url = new URL(url, location); continue;
-            }
-            if (code != 200) { request.disconnect(); throw new IOException("更新服务返回 HTTP " + code); }
-            return request;
+    private void checkPackageLength(HttpURLConnection request, long expected) throws IOException {
+        String length = request.getHeaderField("Content-Length");
+        if (length != null && Long.parseLong(length) != expected) throw new IOException("安装包大小不匹配");
+    }
+
+    private Boolean probePackage(UpdateTransport.Attempt attempt, Manifest target) throws Exception {
+        HttpURLConnection request = attempt.open();
+        checkPackageLength(request, target.bytes);
+        try (InputStream stream = attempt.stream(request)) {
+            try { UpdateRoutes.requireApkPrefix(stream, target.bytes); }
+            finally { attempt.endProbeResponse(); }
         }
-        throw new IOException("更新连接重定向次数过多");
+        attempt.check();
+        return true;
     }
 
     private boolean canShow() {
@@ -236,8 +325,8 @@ final class AppUpdater {
     }
 
     private void maybePrompt() {
-        if (!"available".equals(state) || latest == null || !canShow() || promptCheckPending) return;
-        if (!manualPrompt && preferences.getInt("dismissed_code", 0) >= latest.code) return;
+        if (!"available".equals(state) || !hasCompatibleUpdate() || !canShow() || promptCheckPending || downloadPending) return;
+        if (!UpdatePolicy.shouldNotify(latest.code, preferences.getInt("dismissed_code", 0), preferences.getBoolean("notified_" + latest.code, false), manualPrompt)) return;
         final Manifest target = latest;
         promptCheckPending = true;
         host.allowPrompt(manualPrompt, allowed -> {
@@ -250,11 +339,12 @@ final class AppUpdater {
                 .setPositiveButton(text("立即更新"), (d, which) -> beginDownload(target)).create();
             prompt.setOnCancelListener(d -> defer(target));
             show(prompt, AlertDialog.BUTTON_NEGATIVE);
+            preferences.edit().putBoolean("notified_" + target.code, true).apply();
         });
     }
 
     private void defer(Manifest target) {
-        preferences.edit().putInt("dismissed_code", target.code).apply();
+        preferences.edit().putBoolean("notified_" + target.code, true).apply();
     }
 
     private void show(AlertDialog next, int focusButton) {
@@ -269,13 +359,17 @@ final class AppUpdater {
 
     private void beginDownload(Manifest target) {
         // The confirmation is dismissed by Android after its click listener returns.
+        if(downloadPending || downloading || target != latest || !hasCompatibleUpdate())return;
+        downloadPending = true;
         activity.getWindow().getDecorView().post(() -> {
-            if (destroyed || downloading) return;
+            downloadPending = false;
+            if (destroyed || downloading || target != latest || !hasCompatibleUpdate()) return;
             if (dialog != null) { AlertDialog old = dialog; dialog = null; old.dismiss(); }
             downloading = true; downloaded = 0; state = "downloading"; message = "正在下载 " + target.name; publish();
             final int epoch = generation.incrementAndGet();
             showDownloadProgress();
-            worker.execute(() -> download(target, epoch));
+            final String selectedProxy=proxy;
+            worker.execute(() -> download(target, selectedProxy, epoch));
         });
     }
 
@@ -293,54 +387,80 @@ final class AppUpdater {
         show(next, AlertDialog.BUTTON_NEGATIVE);
     }
 
-    private void download(Manifest target, int epoch) {
-        String error = "下载暂时不可用";
+    private void download(Manifest target, String selectedProxy, int epoch) {
         try {
+            ensureValid(epoch);
             directory.mkdirs();
-            if (apk.isFile() && apk.length() == target.bytes && hash(apk).equals(target.sha256)) {
-                verifyArchive(target, apk); completed(target, epoch); return;
+            // An invalid cached archive is not a network failure. Discard it and
+            // try the real routes instead of stopping before the first attempt.
+            if (apk.isFile()) {
+                try {
+                    if (apk.length() == target.bytes && hash(apk).equals(target.sha256)) {
+                        verifyArchive(target, apk);
+                        ensureValid(epoch);
+                        completed(target, epoch); return;
+                    }
+                } catch (Exception invalidCache) { ensureValid(epoch); }
             }
             apk.delete();
-            String[] sources = UpdatePolicy.sources(target.url);
-            for (int sourceIndex = 0; sourceIndex < sources.length; sourceIndex++) {
-                String source = sources[sourceIndex];
+            String recent = recentRoute("apk", selectedProxy);
+            UpdateTransport.Guard guard = () -> ensureValid(epoch);
+            String error = "下载暂时不可用";
+            int index = 0, count = UpdatePolicy.sources(target.url, selectedProxy).length;
+            for (List<String> batch : UpdateRoutes.batches(target.url, selectedProxy, recent)) {
                 ensureValid(epoch);
-                partial.delete();
-                final boolean fallback = sourceIndex > 0;
-                activity.runOnUiThread(() -> {
-                    if (!valid(epoch)) return;
-                    downloaded = 0; message = fallback ? "当前线路失败，正在尝试下一条更新线路…" : "正在连接更新服务…"; publish();
-                    if (progress != null) progress.setIndeterminate(true);
-                    if (progressText != null) progressText.setText(text(message));
-                });
-                try {
-                    HttpURLConnection request = open(source, epoch);
-                    try (InputStream stream = request.getInputStream()) {
-                        long length = -1;
-                        String lengthHeader = request.getHeaderField("Content-Length");
-                        if (lengthHeader != null) length = Long.parseLong(lengthHeader);
-                        if (length > 0 && length != target.bytes) throw new IOException("安装包大小不匹配");
-                        UpdateFiles.copyChecked(stream, partial, target.bytes, target.sha256, new UpdateFiles.Monitor() {
-                            private long lastProgress;
-                            public void check() throws IOException { ensureValid(epoch); }
-                            public void progress(long bytes) {
-                                long now = android.os.SystemClock.elapsedRealtime();
-                                if (now - lastProgress > 250) { updateProgress(bytes, target.bytes, epoch); lastProgress = now; }
-                            }
-                        });
-                    } finally { request.disconnect(); if (connection == request) connection = null; }
+                List<String> sources = new ArrayList<>();
+                int batchIndex = index;
+                index += batch.size();
+                if (batch.size() == 1 && UpdateRoutes.directOrPreferred(target.url, selectedProxy, recent, batch.get(0))) {
+                    sources.add(batch.get(0));
+                } else {
+                    publishAttempt("检测可用更新线路", batchIndex, count, false, epoch, true);
+                    try {
+                        List<UpdateTransport.Result<Boolean>> probed = transport.batch(batch, guard,
+                                UpdateRoutes.FIRST_BYTE_MS, false, attempt -> probePackage(attempt, target));
+                        for (UpdateTransport.Result<Boolean> item : probed) sources.add(item.source);
+                    } catch (Exception failure) { ensureValid(epoch); error = friendly(failure); }
+                }
+                for (String source : sources) {
                     ensureValid(epoch);
-                    verifyArchive(target, partial);
-                    if (!partial.renameTo(apk)) throw new IOException("无法保存更新安装包");
-                    verifiedApkCode = target.code;
-                    completed(target, epoch); return;
-                } catch (Exception failure) { partial.delete(); error = friendly(failure); }
+                    partial.delete();
+                    boolean direct = source.equals(target.url);
+                    int sourceIndex = batchIndex + batch.indexOf(source);
+                    publishAttempt("下载安装包", sourceIndex, count, direct, epoch, true);
+                    try {
+                        transport.request(source, guard, 0, attempt -> {
+                            HttpURLConnection request = attempt.open();
+                            checkPackageLength(request, target.bytes);
+                            try (InputStream stream = attempt.stream(request)) {
+                                UpdateFiles.copyChecked(stream, partial, target.bytes, target.sha256, new UpdateFiles.Monitor() {
+                                    private long lastProgress;
+                                    private final UpdateRoutes.SpeedWindow speed = new UpdateRoutes.SpeedWindow();
+                                    public void check() throws IOException { attempt.check(); }
+                                    public void progress(long bytes) throws IOException {
+                                        long now = android.os.SystemClock.elapsedRealtime();
+                                        speed.received(bytes, now);
+                                        if (now - lastProgress > 250) { updateProgress(bytes, target.bytes, epoch); lastProgress = now; }
+                                    }
+                                });
+                            }
+                            ensureValid(epoch);
+                            verifyArchive(target, partial);
+                            return true;
+                        });
+                        ensureValid(epoch);
+                        if (!partial.renameTo(apk)) throw new IOException("无法保存更新安装包");
+                        rememberRoute("apk", target.url, source, epoch);
+                        completed(target, epoch);
+                        return;
+                    } catch (Exception failure) { partial.delete(); ensureValid(epoch); error = friendly(failure); }
+                }
             }
             throw new IOException(error);
         } catch (Exception failure) {
             partial.delete();
             apk.delete();
-            final String text = friendly(failure);
+            final String text = UpdatePolicy.failedRoutes(selectedProxy, friendly(failure));
             activity.runOnUiThread(() -> {
                 if (!valid(epoch)) return;
                 downloading = false; dismissDialog(); state = "error"; message = "下载失败：" + text; publish();
@@ -354,7 +474,7 @@ final class AppUpdater {
             if (!valid(epoch)) return;
             downloading = false; downloaded = target.bytes; verifiedApkCode = target.code; state = "ready"; message = "安装包已验证，可以安装";
             latest = target; dismissDialog(); publish();
-            if (host.foreground()) launchInstaller(target);
+            if (host.foreground() && host.trusted()) host.allowPrompt(true, allowed -> { if (allowed && canShow() && target == latest && "ready".equals(state)) launchInstaller(target); });
         });
     }
 
@@ -437,7 +557,7 @@ final class AppUpdater {
     void resume() {
         if (destroyed) return;
         int targetCode = preferences.getInt("install_target_code", 0);
-        if (targetCode <= 0) { publish(); return; }
+        if (targetCode <= 0) { publish(); if(started) activity.getWindow().getDecorView().post(() -> { checkNow(false); maybePrompt(); }); return; }
         if (BuildConfig.VERSION_CODE >= targetCode) {
             clearInstallHandoff();
             state = "current"; message = "更新已安装"; publish(); return;
@@ -618,7 +738,7 @@ final class AppUpdater {
 
     private void cancelDownload() {
         generation.incrementAndGet();
-        HttpURLConnection active = connection; if (active != null) active.disconnect();
+        transport.cancel();
         downloading = false; state = latest == null ? "idle" : "available"; message = "已取消下载";
         if (latest != null) defer(latest);
         publish();
@@ -654,6 +774,9 @@ final class AppUpdater {
             value.put("supported", supported()); value.put("current_version", BuildConfig.VERSION_NAME);
             value.put("current_code", BuildConfig.VERSION_CODE); value.put("state", state); value.put("message", text(message));
             value.put("downloaded", downloaded);
+            value.put("proxy", proxy == null ? "auto" : proxy);
+            value.put("update_available", hasCompatibleUpdate());
+            value.put("release_notes", latest == null ? "" : latest.notes);
             value.put("latest_version", latest == null ? "" : latest.name);
             value.put("latest_code", latest == null ? 0 : latest.code);
             value.put("size", latest == null ? 0 : latest.bytes); snapshot = value.toString();
@@ -662,7 +785,7 @@ final class AppUpdater {
 
     void destroy() {
         destroyed = true; generation.incrementAndGet();
-        HttpURLConnection active = connection; if (active != null) active.disconnect();
+        transport.shutdown();
         if (installResultReceiverRegistered) {
             try { activity.unregisterReceiver(installResultReceiver); } catch (Exception ignored) { }
             installResultReceiverRegistered = false;

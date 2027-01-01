@@ -1,10 +1,10 @@
 const {test,expect}=require('@playwright/test');
 const token='playwright-only-local-session-0123456789';
-async function open(page){await page.goto('/?token='+token);await expect(page.locator('#app')).toBeVisible();await page.locator('[data-focus="nav-settings"]').click();}
+async function open(page){await page.goto('/?token='+token);await expect(page.locator('#app')).toBeVisible();await page.locator('[data-focus="nav-settings"]').click();await page.locator('[data-settings-category="system"]').click();}
 test('browser explains Android updates without an unusable download action',async({page})=>{
  await open(page);await expect(page.locator('#app-update-status')).toHaveText('请在 Android 正式版中检查更新');
  await expect(page.locator('[data-action="app-check-update"]')).toBeDisabled();
- await page.locator('[data-language="zh-TW"]').click();await expect(page.locator('#app-update-status')).toHaveText('請在 Android 正式版中檢查更新');
+ await page.locator('[data-settings-category="display"]').click();await page.locator('[data-language="zh-TW"]').click();await page.locator('[data-settings-category="system"]').click();await expect(page.locator('#app-update-status')).toHaveText('請在 Android 正式版中檢查更新');
  await page.request.post('/api/preferences',{data:{language:'zh-CN'}});
 });
 test('native update states preserve settings, show activity and recover after failed checks',async({page},info)=>{
@@ -28,7 +28,7 @@ test('native update states preserve settings, show activity and recover after fa
  await expect(action).toBeEnabled();await expect(action).toHaveText('继续安装');await action.click();
  expect(await page.evaluate(()=>window.updateCalls.at(-1))).toBe('install');
  for(const theme of ['light','dark']){
-   await page.locator('button[data-theme="'+theme+'"]').click();
+   await page.locator('[data-settings-category="display"]').click();await page.locator('button[data-theme="'+theme+'"]').click();await page.locator('[data-settings-category="system"]').click();
   for(const [width,height]of [[960,540],[1920,1080]]){
    await page.setViewportSize({width,height});await action.focus();await expect(action).toBeInViewport();
    await page.screenshot({path:info.outputPath(theme+'-'+width+'-updates.png')});

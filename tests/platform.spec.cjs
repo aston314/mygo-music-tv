@@ -27,6 +27,7 @@ test('platform presentation follows the host and TV capabilities rather than res
 for(const platform of ['android-tv','webos','tizen','browser','macos','linux','windows'])test(platform+' chooses back controls and scrollbars while keeping navigation usable',async({page})=>{
  const tv=['android-tv','webos','tizen'].includes(platform);
  await page.addInitScript(platform=>{window.MyGoHost={platform};},platform);
+ await page.route('**/api/sources',async route=>{const response=await route.fetch(),sources=await response.json();if(sources[0]&&sources[0].manifest.settings&&sources[0].manifest.settings.length){const first=sources[0].manifest.settings[0];sources[0].manifest.settings=Array.from({length:8},(_,i)=>({...first,key:'fixture-setting-'+i,label:'Fixture setting '+i}));}await route.fulfill({json:sources});});
  await boot(page);await expect(page.locator('html')).toHaveAttribute('data-form-factor',tv?'tv':'desktop');
  const scrollbar=()=>page.locator('#content').evaluate(n=>{const s=getComputedStyle(n,'::-webkit-scrollbar');return {display:s.display,width:s.width};});
  expect(await scrollbar()).toEqual(tv?{display:'none',width:'0px'}:{display:'inline',width:'4px'});
@@ -40,9 +41,11 @@ for(const platform of ['android-tv','webos','tizen','browser','macos','linux','w
  await expect(page.locator('[data-source="fixture"]')).toBeFocused();await page.keyboard.press('Escape');await expect(page.locator('#source-switch')).toBeFocused();
  await page.locator('[data-focus="nav-settings"]').click();
  await expect(page.locator('[data-action="exit-confirm"]')).toHaveCount(0);
- const action=page.locator('[data-focus="save-0"]');await action.focus();
- await page.evaluate(()=>document.querySelector('#content').scrollTop=document.querySelector('#content').scrollHeight);
- expect(await page.locator('#content').evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
+ await page.locator('[data-settings-category="source"]').click();const action=page.locator('[data-focus="save-7"]');await action.focus();
+ await page.evaluate(()=>document.querySelector('.settings-pane').scrollTop=document.querySelector('.settings-pane').scrollHeight);
+ expect(await page.locator('.settings-pane').evaluate(n=>n.scrollTop)).toBeGreaterThan(0);
+ expect(await page.locator('#content').evaluate(n=>n.scrollTop)).toBe(0);
+ await expect(action).toBeInViewport();
  await page.keyboard.press('ArrowUp');expect(await page.evaluate(()=>document.querySelector('#content').contains(document.activeElement))).toBe(true);
  await page.keyboard.press('Escape');await expect(page.locator('[data-focus="nav-home"]')).toHaveClass('active');
  await page.keyboard.press('Escape');await expect(page.locator('[data-action="cancel"]')).toBeVisible();await expect(page.locator('[data-action="cancel"]')).toBeFocused();
