@@ -392,3 +392,9 @@ html[data-theme=light] .app-update-badge {background:#fae3e8;color:#d82d46;}
 .theme-swatch.graphite{background:linear-gradient(145deg,#343637,#151515);color:#1ed760;border-color:#464646}
 
 .settings-pane .appearance-choice[aria-pressed=true] .appearance-copy{padding-right:16px;}
+
+/* Persistent preference state is distinct from remote focus. Unselected options
+   take no checkmark space; the visible label and mark stay centered as a group. */
+.settings-option .setting-check{display:none;visibility:hidden;margin:0 0 0 8px;padding:0;flex-shrink:0;pointer-events:none}
+.settings-option[aria-pressed=true] .setting-check{display:block;visibility:visible}
+.settings-option .setting-check .icon{width:19px;height:19px;margin:0}

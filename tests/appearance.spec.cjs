@@ -185,3 +185,15 @@ test('graphite translated lyrics use green and light lyrics keep the red active 
   if(original)await expect(page.locator('#lyric-color-fixture .current .original')).toHaveCSS('color',original);
  }
 });
+
+test('settings show exactly one check per saved choice, separate from focus',async({page})=>{
+ await page.request.post('/api/preferences',{data:{theme:'graphite',language:'zh-CN',sidebar:'expanded',quality:'high'}});
+ await page.reload();await settings(page);
+ async function marks(key,value){const group=page.locator('button[data-'+key+']');await expect(group.locator('.setting-check:visible')).toHaveCount(1);await expect(group.filter({has:page.locator('.setting-check:visible')})).toHaveAttribute('data-'+key,value);await expect(group.locator('.setting-check:visible')).toHaveCSS('color','rgb(30, 215, 96)');}
+ await marks('pref','expanded');await marks('language','zh-CN');
+ await page.locator('[data-language="zh-TW"]').focus();await marks('language','zh-CN');
+ await choose(page,'language','zh-TW');await marks('language','zh-TW');
+ await page.locator('[data-pref="icons"]').click();await marks('pref','icons');
+ await page.locator('[data-settings-category="playback"]').click();await marks('quality','high');await choose(page,'quality','lossless');await marks('quality','lossless');
+ await page.reload();await settings(page);await marks('pref','icons');await marks('language','zh-TW');await page.locator('[data-settings-category="playback"]').click();await marks('quality','lossless');
+});
