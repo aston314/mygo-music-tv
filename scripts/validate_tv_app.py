@@ -10,6 +10,8 @@ assert app['canvas'] == {'width': 1280, 'height': 720}
 assert app['minSdk'] == 23
 assert set(app['abis']) == {'arm64-v8a', 'armeabi-v7a', 'x86_64'}
 assert app['versionCode'] > 0
+notes = root / 'docs/release-notes' / (app['versionName'] + '.md')
+assert notes.is_file() and notes.read_text().strip(), 'Release notes are missing or empty'
 for name in ('android', 'core', 'ui', 'scripts', 'tests', '.github/workflows'):
     assert (root / name).is_dir(), name
 assert not (root / 'core/internal/local').exists()

@@ -1,6 +1,6 @@
 import unittest
 
-from android_release import release_tag, verify_badging, verify_signature
+from android_release import release_notes, release_tag, verify_badging, verify_signature
 
 
 class AndroidReleaseTests(unittest.TestCase):
@@ -31,6 +31,11 @@ Signer #1 certificate SHA-256 digest: """ + certificate + "\n"
         ):
             with self.subTest(event=event, ref=ref), self.assertRaises(ValueError):
                 release_tag(self.app, event, ref)
+
+    def test_release_notes_must_exist_before_expensive_build(self):
+        self.assertTrue(release_notes(self.app).is_file())
+        with self.assertRaisesRegex(ValueError, 'Release notes are missing'):
+            release_notes({**self.app, 'versionName': '999.999.999'})
 
     def test_release_apk_identity_and_non_debuggable_build_are_required(self):
         verify_badging(self.badging, self.app)

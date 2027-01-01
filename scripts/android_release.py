@@ -53,6 +53,7 @@ def app_config():
 def preflight():
     app = app_config()
     tag = release_tag(app, os.environ.get("GITHUB_EVENT_NAME"), os.environ.get("GITHUB_REF"))
+    release_notes(app)
     if os.environ.get("GITHUB_REPOSITORY") != app["privateRepository"]:
         raise ValueError("Release repository does not match app.json")
     commit = os.environ.get("GITHUB_SHA", "")
@@ -119,6 +120,13 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def release_notes(app):
+    notes_path = ROOT / "docs/release-notes" / (app["versionName"] + ".md")
+    if not notes_path.is_file() or not notes_path.read_text().strip():
+        raise ValueError("Release notes are missing or empty")
+    return notes_path
+
+
 def package(apk):
     app = app_config()
     tag = release_tag(app, os.environ.get("GITHUB_EVENT_NAME"), os.environ.get("GITHUB_REF"))
@@ -128,9 +136,7 @@ def package(apk):
     fingerprint = os.environ.get("RELEASE_CERTIFICATE_SHA256", "")
     verify_signature(signatures, fingerprint)
     tool_output([sys.executable, str(ROOT / "scripts/verify_apk.py"), str(apk)])
-    notes_path = ROOT / "docs/release-notes" / (app["versionName"] + ".md")
-    if not notes_path.is_file():
-        raise ValueError("Release notes are missing")
+    notes_path = release_notes(app)
     output = ROOT / "build/release"
     output.mkdir(parents=True, exist_ok=True)
     filename = "mygo-music-tv-" + app["versionName"] + ".apk"
