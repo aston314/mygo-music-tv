@@ -1,0 +1,169 @@
+/* Graphite palette: colour-only overrides, shared layout and remote focus stay in app.css. */
+html[data-theme=graphite],html[data-theme=graphite] body{background-color:rgb(13, 13, 13);color:rgb(236, 236, 236)}
+html[data-theme=graphite] button:focus,html[data-theme=graphite] input:focus,html[data-theme=graphite] textarea:focus,html[data-theme=graphite] [tabindex="0"]:focus{box-shadow:rgb(214, 214, 214) 0px 0px 0px 4px}
+html[data-theme=graphite] button:focus{background-color:rgb(55, 55, 55)}
+html[data-theme=graphite] button[aria-pressed="true"]{color:rgb(214, 214, 214)}
+html[data-theme=graphite] #stage{background-image:radial-gradient(at 85% 0%, rgb(40, 40, 40), rgb(23, 23, 23) 48%, rgb(21, 21, 21))}
+html[data-theme=graphite] #startup{background-color:rgb(22, 22, 22)}
+html[data-theme=graphite] #startup small{color:rgb(159, 159, 159)}
+html[data-theme=graphite] #startup-retry{background-color:rgb(214, 214, 214);color:rgb(32, 32, 32)}
+html[data-theme=graphite] #sidebar{background-color:rgba(13, 13, 13, 0.75)}
+html[data-theme=graphite] .brand-mark{color:rgb(214, 214, 214)}
+html[data-theme=graphite] .brand-name span{color:rgb(166, 166, 166)}
+html[data-theme=graphite] .source-switch{background-color:rgb(46, 46, 46)}
+html[data-theme=graphite] .source-dot{background-color:rgb(214, 214, 214)}
+html[data-theme=graphite] nav button{color:rgb(177, 177, 177)}
+html[data-theme=graphite] nav button.active{background-color:rgb(50, 50, 50);color:rgb(222, 222, 222)}
+html[data-theme=graphite] #eyebrow{color:rgb(170, 170, 170)}
+html[data-theme=graphite] #header-actions button{border-top-color:rgb(74, 74, 74);border-right-color:rgb(74, 74, 74);border-bottom-color:rgb(74, 74, 74);border-left-color:rgb(74, 74, 74)}
+html[data-theme=graphite] .scroll::-webkit-scrollbar-thumb,html[data-theme=graphite] nav::-webkit-scrollbar-thumb,html[data-theme=graphite] .modal::-webkit-scrollbar-thumb{background-color:rgb(91, 91, 91)}
+html[data-theme=graphite] .primary,html[data-theme=graphite] .secondary,html[data-theme=graphite] .tool-button{background-color:rgb(53, 53, 53)}
+html[data-theme=graphite] .primary{background-color:rgb(211, 211, 211);color:rgb(35, 35, 35)}
+html[data-theme=graphite] .primary:focus{background-color:rgb(233, 233, 233);color:rgb(35, 35, 35)}
+html[data-theme=graphite] .secondary[aria-pressed="true"]{background-color:rgb(75, 75, 75)}
+html[data-theme=graphite] .muted,html[data-theme=graphite] .hint{color:rgb(168, 168, 168)}
+html[data-theme=graphite] .hero{background-image:linear-gradient(105deg, rgb(61, 61, 61), rgb(44, 44, 44));border-top-color:rgb(75, 75, 75);border-right-color:rgb(75, 75, 75);border-bottom-color:rgb(75, 75, 75);border-left-color:rgb(75, 75, 75)}
+html[data-theme=graphite] .hero p{color:rgb(198, 198, 198)}
+html[data-theme=graphite] .hero-kicker{color:rgb(185, 185, 185)}
+html[data-theme=graphite] .section-head span{color:rgb(168, 168, 168)}
+html[data-theme=graphite] .plugin-card{background-color:rgb(35, 35, 35);border-top-color:rgb(59, 59, 59);border-right-color:rgb(59, 59, 59);border-bottom-color:rgb(59, 59, 59);border-left-color:rgb(59, 59, 59)}
+html[data-theme=graphite] .monogram{background-color:rgb(73, 73, 73);color:rgb(214, 214, 214)}
+html[data-theme=graphite] .card-owner{color:rgb(176, 176, 176)}
+html[data-theme=graphite] .card-description{color:rgb(173, 173, 173)}
+html[data-theme=graphite] .card-bottom{color:rgb(197, 197, 197)}
+html[data-theme=graphite] .album-card{background-color:rgb(38, 38, 38);border-top-color:rgb(68, 68, 68);border-right-color:rgb(68, 68, 68);border-bottom-color:rgb(68, 68, 68);border-left-color:rgb(68, 68, 68)}
+html[data-theme=graphite] .album-art{background-image:linear-gradient(135deg, rgb(86, 86, 86), rgb(52, 52, 52))}
+html[data-theme=graphite] .album-art .icon{color:rgb(197, 197, 197)}
+html[data-theme=graphite] .album-card small{color:rgb(173, 173, 173)}
+html[data-theme=graphite] .track-wrap{border-bottom-color:rgb(52, 52, 52)}
+html[data-theme=graphite] .track-wrap.current{background-color:rgb(49, 49, 49)}
+html[data-theme=graphite] .track-no{color:rgb(168, 168, 168)}
+html[data-theme=graphite] .track-art{background-color:rgb(63, 63, 63);color:rgb(184, 184, 184)}
+html[data-theme=graphite] .track-meta small{color:rgb(170, 170, 170)}
+html[data-theme=graphite] .track-time{color:rgb(175, 175, 175)}
+html[data-theme=graphite] input,html[data-theme=graphite] textarea{background-color:rgb(32, 32, 32);border-top-color:rgb(100, 100, 100);border-right-color:rgb(100, 100, 100);border-bottom-color:rgb(100, 100, 100);border-left-color:rgb(100, 100, 100);color:rgb(243, 243, 243)}
+html[data-theme=graphite] .state-symbol{color:rgb(176, 176, 176)}
+html[data-theme=graphite] .state p{color:rgb(173, 173, 173)}
+html[data-theme=graphite] .settings-card{background-color:rgb(36, 36, 36);border-top-color:rgb(68, 68, 68);border-right-color:rgb(68, 68, 68);border-bottom-color:rgb(68, 68, 68);border-left-color:rgb(68, 68, 68)}
+html[data-theme=graphite] #player-bar{border-top-color:rgb(57, 57, 57);background-color:rgb(26, 26, 26)}
+html[data-theme=graphite] .now-cover{background-color:rgb(66, 66, 66);color:rgb(218, 218, 218)}
+html[data-theme=graphite] .now-meta span{color:rgb(178, 178, 178)}
+html[data-theme=graphite] .transport .play-button{background-color:rgb(211, 211, 211);color:rgb(35, 35, 35)}
+html[data-theme=graphite] .timeline{color:rgb(190, 190, 190)}
+html[data-theme=graphite] .progress-track{background-color:rgb(79, 79, 79)}
+html[data-theme=graphite] .progress-track i{background-color:rgb(211, 211, 211)}
+html[data-theme=graphite] #mode-button,html[data-theme=graphite] #queue-button{color:rgb(210, 210, 210)}
+html[data-theme=graphite] #modal-layer{background-color:rgba(8, 8, 8, 0.87)}
+html[data-theme=graphite] .modal{background-color:rgb(38, 38, 38);border-top-color:rgb(104, 104, 104);border-right-color:rgb(104, 104, 104);border-bottom-color:rgb(104, 104, 104);border-left-color:rgb(104, 104, 104)}
+html[data-theme=graphite] .modal p{color:rgb(193, 193, 193)}
+html[data-theme=graphite] .source-option,html[data-theme=graphite] .menu-option{background-color:rgb(58, 58, 58)}
+html[data-theme=graphite] .badge-line{color:rgb(192, 192, 192)}
+html[data-theme=graphite] .panel-subtitle{color:rgb(183, 183, 183)}
+html[data-theme=graphite] .comment-card{background-color:rgb(49, 49, 49);border-top-color:rgb(75, 75, 75);border-right-color:rgb(75, 75, 75);border-bottom-color:rgb(75, 75, 75);border-left-color:rgb(75, 75, 75)}
+html[data-theme=graphite] .comment-head{color:rgb(190, 190, 190)}
+html[data-theme=graphite] .comment-text{color:rgb(231, 231, 231)}
+html[data-theme=graphite] .comment-actions button{background-color:rgb(63, 63, 63)}
+html[data-theme=graphite] .panel-status{color:rgb(183, 183, 183)}
+html[data-theme=graphite] .range-input{accent-color:rgb(211, 211, 211)}
+html[data-theme=graphite] .seek-value{color:rgb(224, 224, 224)}
+html[data-theme=graphite] .track-wrap.current{box-shadow:rgb(214, 214, 214) 3px 0px 0px inset}
+html[data-theme=graphite] .track-wrap.current .track-meta strong,html[data-theme=graphite] .track-wrap.current .track-no{color:rgb(214, 214, 214)}
+html[data-theme=graphite] #app.player-view h1{color:rgb(189, 189, 189)}
+html[data-theme=graphite] .large-cover{background-image:linear-gradient(140deg, rgb(81, 81, 81), rgb(51, 51, 51))}
+html[data-theme=graphite] .large-cover .icon{color:rgb(198, 198, 198)}
+html[data-theme=graphite] .player-heading p{color:rgb(193, 193, 193)}
+html[data-theme=graphite] .player-album{color:rgb(171, 171, 171)}
+html[data-theme=graphite] .player-tools button{background-color:rgb(57, 57, 57)}
+html[data-theme=graphite] .lyric-line{color:rgb(144, 144, 144)}
+html[data-theme=graphite] .lyric-line.current{color:rgb(225, 225, 225)}
+html[data-theme=graphite] .lyric-line .translation{color:rgb(185, 185, 185)}
+html[data-theme=graphite] .lyric-word{color:rgb(168, 168, 168)}
+html[data-theme=graphite] .lyric-word.sung{color:rgb(225, 225, 225)}
+html[data-theme=graphite] .lyrics-state{color:rgb(185, 185, 185)}
+html[data-theme=graphite] .untimed .lyric-line{color:rgb(210, 210, 210)}
+html[data-theme=graphite] #toast{color:rgb(33, 33, 33);background-color:rgb(227, 227, 227)}
+html[data-theme=graphite] #account-button,html[data-theme=graphite] #support-button{border-top-color:rgb(74, 74, 74);border-right-color:rgb(74, 74, 74);border-bottom-color:rgb(74, 74, 74);border-left-color:rgb(74, 74, 74)}
+html[data-theme=graphite] .account-status-dot{background-color:rgb(214, 214, 214)}
+html[data-theme=graphite] .now-meta .credit-link{color:rgb(197, 197, 197)}
+html[data-theme=graphite] #now-album{color:rgb(173, 173, 173)}
+html[data-theme=graphite] #playback-status{color:rgb(190, 190, 190)}
+html[data-theme=graphite] .progress-thumb{background-color:rgb(211, 211, 211)}
+html[data-theme=graphite] #seek:focus .progress-thumb{box-shadow:rgb(214, 214, 214) 0px 0px 0px 4px}
+html[data-theme=graphite] #seek:focus .progress-track{background-color:rgb(109, 109, 109)}
+html[data-theme=graphite] #lyrics-button{color:rgb(210, 210, 210)}
+html[data-theme=graphite] .comment-card:focus{background-color:rgb(59, 59, 59)}
+html[data-theme=graphite] #login-status{color:rgb(193, 193, 193)}
+html[data-theme=graphite] .install-badge{border-top-color:rgb(95, 95, 95);border-right-color:rgb(95, 95, 95);border-bottom-color:rgb(95, 95, 95);border-left-color:rgb(95, 95, 95);color:rgb(190, 190, 190);background-color:rgb(45, 45, 45)}
+html[data-theme=graphite] .install-badge.installed{color:rgb(41, 41, 41);background-color:rgb(211, 211, 211);border-top-color:rgb(211, 211, 211);border-right-color:rgb(211, 211, 211);border-bottom-color:rgb(211, 211, 211);border-left-color:rgb(211, 211, 211)}
+html[data-theme=graphite] .plugin-card.is-installed{background-color:rgb(44, 44, 44);border-top-color:rgb(121, 121, 121);border-right-color:rgb(121, 121, 121);border-bottom-color:rgb(121, 121, 121);border-left-color:rgb(121, 121, 121)}
+html[data-theme=graphite] .plugin-card.is-installed:focus{background-color:rgb(58, 58, 58)}
+html[data-theme=graphite] .appearance-choice.secondary{border-top-color:rgb(100, 100, 100);border-right-color:rgb(100, 100, 100);border-bottom-color:rgb(100, 100, 100);border-left-color:rgb(100, 100, 100)}
+html[data-theme=graphite] .theme-swatch{border-top-color:rgb(131, 131, 131);border-right-color:rgb(131, 131, 131);border-bottom-color:rgb(131, 131, 131);border-left-color:rgb(131, 131, 131)}
+html[data-theme=graphite] .theme-swatch.dark{background-color:rgb(30, 30, 30);color:rgb(222, 222, 222)}
+html[data-theme=graphite] .theme-swatch.light{color:rgb(101, 101, 101)}
+html[data-theme=graphite] .appearance-choice small{color:rgb(189, 189, 189)}
+html[data-theme=graphite] .plugin-version{color:rgb(190, 190, 190)}
+html[data-theme=graphite] #catalog-update-status{color:rgb(190, 190, 190)}
+html[data-theme=graphite] .settings-card h3{color:rgb(189, 189, 189)}
+html[data-theme=graphite] .browse-intro{color:rgb(189, 189, 189)}
+html[data-theme=graphite] .market-toolbar #market-update-status{color:rgb(168, 168, 168)}
+html[data-theme=graphite] .album-card:focus{background-color:rgb(38, 38, 38)}
+html[data-theme=graphite] .album-art::after{border-top-color:rgb(214, 214, 214);border-right-color:rgb(214, 214, 214);border-bottom-color:rgb(214, 214, 214);border-left-color:rgb(214, 214, 214)}
+html[data-theme=graphite] .support-modal > .icon-button{border-top-color:rgb(74, 74, 74);border-right-color:rgb(74, 74, 74);border-bottom-color:rgb(74, 74, 74);border-left-color:rgb(74, 74, 74)}
+html[data-theme=graphite] .track-wrap .track-album{color:rgb(197, 197, 197)}
+html[data-theme=graphite] .track-wrap .track-album:focus{background-color:rgb(55, 55, 55)}
+html[data-theme=graphite] .track-wrap .track-album-text,html[data-theme=graphite] .track-wrap .track-album-empty{color:rgb(170, 170, 170)}
+html[data-theme=graphite] .track-wrap .track-album-empty{color:rgb(124, 124, 124)}
+html[data-theme=graphite] .settings-rail{border-right-color:rgb(61, 61, 61)}
+html[data-theme=graphite] .settings-category.secondary{border-top-color:rgb(84, 84, 84);border-right-color:rgb(84, 84, 84);border-bottom-color:rgb(84, 84, 84);border-left-color:rgb(84, 84, 84)}
+html[data-theme=graphite] .settings-category[aria-pressed="true"]{background-color:rgb(66, 66, 66);color:rgb(214, 214, 214)}
+html[data-theme=graphite] .settings-rail .settings-category:focus{box-shadow:rgb(214, 214, 214) 0px 0px 0px 4px}
+html[data-theme=graphite] .settings-version{color:rgb(177, 177, 177)}
+html[data-theme=graphite] .settings-version strong{color:rgb(236, 236, 236)}
+html[data-theme=graphite] .app-update-badge{background-color:rgb(70, 70, 70);color:rgb(214, 214, 214)}
+/* Deliberate accent, contrast and atmosphere. */
+html[data-theme=graphite] #stage{background-image:linear-gradient(115deg, rgb(25, 25, 25), rgb(16, 16, 16) 85%);background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
+html[data-theme=graphite] #sidebar{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(12, 12, 12)}
+html[data-theme=graphite] #startup{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(18, 18, 18)}
+html[data-theme=graphite] #player-bar{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(18, 18, 18);border-top-color:rgb(48, 48, 48);border-right-color:rgb(48, 48, 48);border-bottom-color:rgb(48, 48, 48);border-left-color:rgb(48, 48, 48)}
+html[data-theme=graphite] .brand-mark{color:rgb(30, 215, 96)}
+html[data-theme=graphite] .source-switch{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(37, 37, 37)}
+html[data-theme=graphite] .source-dot{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(30, 215, 96)}
+html[data-theme=graphite] nav button{color:rgb(198, 198, 198)}
+html[data-theme=graphite] nav button.active{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(39, 39, 39);color:rgb(255, 255, 255)}
+html[data-theme=graphite] button:focus,html[data-theme=graphite] input:focus,html[data-theme=graphite] textarea:focus,html[data-theme=graphite] [tabindex="0"]:focus{box-shadow:rgb(246, 246, 246) 0px 0px 0px 4px}
+html[data-theme=graphite] button:focus{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(50, 50, 50)}
+html[data-theme=graphite] .settings-rail .settings-category:focus{box-shadow:rgb(246, 246, 246) 0px 0px 0px 4px}
+html[data-theme=graphite] .settings-category.secondary{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(32, 32, 32);border-top-color:rgb(56, 56, 56);border-right-color:rgb(56, 56, 56);border-bottom-color:rgb(56, 56, 56);border-left-color:rgb(56, 56, 56);color:rgb(231, 231, 231)}
+html[data-theme=graphite] .settings-category.secondary[aria-pressed="true"]{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(51, 51, 51);color:rgb(255, 255, 255)}
+html[data-theme=graphite] .settings-card{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(28, 28, 28);border-top-color:rgb(48, 48, 48);border-right-color:rgb(48, 48, 48);border-bottom-color:rgb(48, 48, 48);border-left-color:rgb(48, 48, 48)}
+html[data-theme=graphite] .settings-pane .settings-card{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(28, 28, 28);border-top-color:rgb(48, 48, 48);border-right-color:rgb(48, 48, 48);border-bottom-color:rgb(48, 48, 48);border-left-color:rgb(48, 48, 48)}
+html[data-theme=graphite] .secondary[aria-pressed="true"]{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(57, 57, 57);color:rgb(246, 246, 246)}
+html[data-theme=graphite] .choice-check{color:rgb(30, 215, 96)}
+html[data-theme=graphite] .transport .play-button,html[data-theme=graphite] .primary,html[data-theme=graphite] #startup-retry{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(30, 215, 96);color:rgb(16, 16, 16)}
+html[data-theme=graphite] .transport .play-button:focus,html[data-theme=graphite] .primary:focus{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(30, 215, 96);color:rgb(16, 16, 16);box-shadow:rgb(246, 246, 246) 0px 0px 0px 4px}
+html[data-theme=graphite] .progress-track i,html[data-theme=graphite] .progress-thumb{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(30, 215, 96)}
+html[data-theme=graphite] #seek:focus{box-shadow:none}
+html[data-theme=graphite] #seek:focus .progress-thumb{box-shadow:rgb(246, 246, 246) 0px 0px 0px 4px}
+html[data-theme=graphite] .lyric-line.current{color:rgb(245, 245, 245)}
+html[data-theme=graphite] .track-wrap.current{box-shadow:rgb(30, 215, 96) 3px 0px 0px inset}
+html[data-theme=graphite] .track-wrap.current .track-meta strong,html[data-theme=graphite] .track-wrap.current .track-no{color:rgb(30, 215, 96)}
+html[data-theme=graphite] .app-update-badge{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(43, 43, 43);color:rgb(30, 215, 96)}
+html[data-theme=graphite] #stage{background-image:radial-gradient(at 83% -15%, rgb(52, 56, 58) 0%, rgb(34, 37, 38) 32%, rgb(24, 25, 26) 61%, rgb(17, 17, 17) 100%);background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
+html[data-theme=graphite] #app.player-view{background-image:radial-gradient(at 8% 9%, rgb(56, 68, 91) 0%, rgb(38, 45, 56) 24%, rgb(26, 29, 34) 51%, rgb(17, 18, 19) 85%);background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
+html[data-theme=graphite] #app.player-view #player-bar{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent;border-top-color:transparent;border-right-color:transparent;border-bottom-color:transparent;border-left-color:transparent}
+html[data-theme=graphite] #app.player-view .large-cover{box-shadow:rgba(0, 0, 0, 0.35) 0px 16px 38px}
+html[data-theme=graphite] .settings-card,html[data-theme=graphite] .settings-pane .settings-card{background-image:linear-gradient(145deg, rgb(36, 38, 38), rgb(27, 28, 29) 70%);background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent;border-top-color:rgb(57, 59, 60);border-right-color:rgb(57, 59, 60);border-bottom-color:rgb(57, 59, 60);border-left-color:rgb(57, 59, 60)}
+html[data-theme=graphite] .settings-category.secondary{background-image:linear-gradient(145deg, rgb(40, 42, 42), rgb(33, 34, 34));background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
+html[data-theme=graphite] .settings-category.secondary[aria-pressed="true"]{background-image:linear-gradient(130deg, rgb(66, 70, 69), rgb(48, 50, 50));background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
+html[data-theme=graphite] .transport .play-button,html[data-theme=graphite] .primary,html[data-theme=graphite] #startup-retry,html[data-theme=graphite] .transport .play-button:focus,html[data-theme=graphite] .primary:focus{background-image:linear-gradient(145deg, rgb(74, 225, 132) 0%, rgb(30, 215, 96) 46%, rgb(16, 184, 81) 100%);background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent;color:rgb(16, 16, 16)}
+html[data-theme=graphite] .progress-track i{background-image:linear-gradient(90deg, rgb(19, 184, 90), rgb(53, 226, 122));background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
+html[data-theme=graphite] #app.player-view .lyric-line.current{color:rgb(246, 246, 246)}
+
+/* Keep specialized controls and actual palette samples distinct from ordinary buttons. */
+html[data-theme=graphite] #app.player-view{background-image:radial-gradient(ellipse at 8% 9%,#34373a 0%,#25272a 29%,#1a1c1f 51%,#111213 85%)}
+html[data-theme=graphite] .album-card:focus,html[data-theme=graphite] #seek:focus{box-shadow:none}
+html[data-theme=graphite] .album-art:after{border-color:#f6f6f6}
+html[data-theme=graphite] .theme-swatch.dark{background:#14271f;color:#c6f5df}
+html[data-theme=graphite] .theme-swatch.light{background:#f8f7f3;color:#626d5c}
+html[data-theme=graphite] .theme-swatch.graphite{background:linear-gradient(145deg,#343637,#151515);color:#1ed760}

@@ -44,7 +44,7 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' setting
   await page.goto('/?token='+token);
   for(const theme of ['light','dark'])for(const sidebar of ['expanded','icons']){
    await page.request.post('/api/preferences',{data:{theme,sidebar,language:theme==='light'?'zh-CN':'zh-TW'}});await page.reload();await settings(page);
-   expect(await page.locator('.appearance-choices button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-theme')))).toEqual(['light','dark']);
+   expect(await page.locator('.appearance-choices button').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('data-theme')))).toEqual(['light','dark','graphite']);
    for(const [width,height] of [[960,540],[1280,720],[1920,1080]]){
     await page.setViewportSize({width,height});
     await page.locator('[data-settings-category="display"]').click();
@@ -53,7 +53,7 @@ for(const isMobile of [false,true])test((isMobile?'WebView':'desktop')+' setting
      for(const id of ids.slice(1))await step('ArrowDown',id);
      for(const id of ids.slice(0,-1).reverse())await step('ArrowUp',id);
     }
-    await page.locator('[data-focus="theme-light"]').focus();await step('ArrowRight','theme-dark');await step('ArrowRight','theme-dark');await step('ArrowLeft','theme-light');
+    await page.locator('[data-focus="theme-light"]').focus();await step('ArrowRight','theme-dark');await step('ArrowRight','theme-graphite');await step('ArrowRight','theme-graphite');await step('ArrowLeft','theme-dark');await step('ArrowLeft','theme-light');
     await step('ArrowLeft','settings-category-display');await page.keyboard.press('ArrowLeft');await expect(page.locator('[data-focus="nav-settings"]')).toBeFocused();await step('ArrowRight','settings-category-display');
     await step('ArrowDown','settings-category-playback');await step('ArrowRight','play-mode');
     await step('ArrowDown','quality-standard');await step('ArrowRight','quality-high');await step('ArrowRight','quality-lossless');
@@ -134,4 +134,30 @@ test('light home showcases real artwork and keeps its play action in the remote 
  await page.setViewportSize({width:1280,height:720});await page.locator('[data-action="feature-play"]').click();
  await expect.poll(async()=>(await(await page.request.get('/api/player')).json()).state).toBe('playing');
  const p=await(await page.request.get('/api/player')).json();expect(p.queue[p.index].name).toBe('电视上的音乐时刻');
+});
+
+test('graphite is a distinct persistent third theme with flush focus and bounded cover tint',async({page},info)=>{
+ const token='playwright-only-local-session-0123456789';
+ await settings(page);
+ await choose(page,'theme','graphite');
+ await expect(page.locator('html')).toHaveAttribute('data-theme','graphite');
+ await expect.poll(async()=>(await(await page.request.get('/api/preferences')).json()).theme).toBe('graphite');
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','graphite');await settings(page);
+ await expect(page.locator('[data-theme="graphite"].appearance-choice')).toHaveAttribute('aria-pressed','true');
+ await expect(page.locator('[data-theme="light"].appearance-choice')).toHaveAttribute('aria-pressed','false');
+ for(const [width,height] of [[960,540],[1280,720],[1920,1080]]){
+  await page.setViewportSize({width,height});
+  const choice=page.locator('[data-focus="theme-graphite"]');await choice.focus();
+  await expect(choice).toHaveCSS('box-shadow','rgb(246, 246, 246) 0px 0px 0px 4px');
+  expect(await choice.evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);
+  await page.screenshot({path:info.outputPath('graphite-'+width+'-settings.png')});
+ }
+ await page.route('**/fixture-graphite.svg',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#a15f42"/></svg>'}));
+ await page.route('**/api/player',route=>route.fulfill({json:{generation:999,revision:1,queueRevision:1,positionAt:0,state:'paused',wantPlay:false,media:'',index:0,position:15000,duration:120000,mode:'sequence',queue:[{source:'fixture',id:'fixture-graphite-track',name:'视觉演示',artists:[{id:'artist',name:'测试艺术家'}],album:{id:'album',name:'测试封面',imageUrl:'/fixture-graphite.svg'}}]}}));
+ await page.locator('[data-focus="nav-home"]').click();await expect(page.locator('#now-title')).toHaveText('视觉演示');await page.locator('#open-player').click();
+ await expect.poll(()=>page.locator('#app').evaluate(n=>n.style.backgroundImage)).toContain('radial-gradient');
+ const tint=await page.locator('#app').evaluate(n=>n.style.backgroundImage);expect(tint).toContain('rgb(76, 58, 49)');
+ await page.keyboard.press('Escape');await expect.poll(()=>page.locator('#app').evaluate(n=>n.style.backgroundImage)).toBe('');
+ await settings(page);await choose(page,'theme','dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.locator('[data-focus="theme-dark"]').focus();await expect(page.locator('[data-focus="theme-dark"]')).toHaveCSS('box-shadow','rgb(183, 245, 215) 0px 0px 0px 4px');
 });

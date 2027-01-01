@@ -18,20 +18,22 @@ import org.json.JSONObject;
 final class Appearance {
     private Appearance() { }
     private static String value(Context context,String key,String fallback) { return context.getSharedPreferences("appearance",Context.MODE_PRIVATE).getString(key,fallback); }
-    static boolean valid(String theme,String language) { return ("dark".equals(theme)||"light".equals(theme))&&("zh-CN".equals(language)||"zh-TW".equals(language)); }
+    static boolean valid(String theme,String language) { return ("dark".equals(theme)||"light".equals(theme)||"graphite".equals(theme))&&("zh-CN".equals(language)||"zh-TW".equals(language)); }
     static void save(Context context,String theme,String language) { if(valid(theme,language))context.getSharedPreferences("appearance",Context.MODE_PRIVATE).edit().putString("theme",theme).putString("language",language).apply(); }
-    static String json(Context context) { try { return new JSONObject().put("theme",light(context)?"light":"dark").put("language",value(context,"language","zh-CN")).toString(); } catch(Exception ignored) { return "{}"; } }
-    static boolean light(Context context) { return !"dark".equals(value(context,"theme","light")); }
-    static int background(Context context) { return light(context)?Color.rgb(248,248,250):Color.rgb(16,22,25); }
-    static int foreground(Context context) { return light(context)?Color.rgb(229,50,75):Color.rgb(198,245,223); }
-    static int muted(Context context) { return light(context)?Color.rgb(110,110,120):Color.rgb(135,148,145); }
+    static String json(Context context) { try { return new JSONObject().put("theme",theme(context)).put("language",value(context,"language","zh-CN")).toString(); } catch(Exception ignored) { return "{}"; } }
+    static String theme(Context context) { String t=value(context,"theme","light"); return "dark".equals(t)||"graphite".equals(t)?t:"light"; }
+    static boolean light(Context context) { return "light".equals(theme(context)); }
+    static boolean graphite(Context context) { return "graphite".equals(theme(context)); }
+    static int background(Context context) { return light(context)?Color.rgb(248,248,250):graphite(context)?Color.rgb(20,20,20):Color.rgb(16,22,25); }
+    static int foreground(Context context) { return light(context)?Color.rgb(229,50,75):graphite(context)?Color.rgb(246,246,246):Color.rgb(198,245,223); }
+    static int muted(Context context) { return light(context)?Color.rgb(110,110,120):graphite(context)?Color.rgb(170,170,170):Color.rgb(135,148,145); }
     /** Apply after show so platform buttons exist; retain native Back/exit ownership. */
     static void styleExitDialog(Context context, AlertDialog dialog, Button... buttons) {
         boolean light = light(context);
         float density = context.getResources().getDisplayMetrics().density;
-        int surface = light ? Color.WHITE : Color.rgb(28,48,37);
-        int text = light ? Color.rgb(29,29,31) : Color.rgb(231,240,236);
-        int accent = light ? Color.rgb(229,50,75) : Color.rgb(183,245,215);
+        int surface = light ? Color.WHITE : graphite(context)?Color.rgb(31,31,31):Color.rgb(28,48,37);
+        int text = light ? Color.rgb(29,29,31) : graphite(context)?Color.rgb(245,245,245):Color.rgb(231,240,236);
+        int accent = light ? Color.rgb(229,50,75) : graphite(context)?Color.rgb(246,246,246):Color.rgb(183,245,215);
         GradientDrawable panel = new GradientDrawable(); panel.setColor(surface); panel.setCornerRadius(20*density);
         if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(panel);
         TextView message = dialog.findViewById(android.R.id.message);
@@ -42,12 +44,12 @@ final class Appearance {
         for (Button button : buttons) {
             StateListDrawable background = new StateListDrawable();
             GradientDrawable focused = new GradientDrawable(); focused.setColor(accent); focused.setCornerRadius(26*density);
-            GradientDrawable idle = new GradientDrawable(); idle.setColor(light ? Color.rgb(236,236,241) : Color.rgb(43,73,51)); idle.setCornerRadius(26*density);
+            GradientDrawable idle = new GradientDrawable(); idle.setColor(light ? Color.rgb(236,236,241) : graphite(context)?Color.rgb(51,51,51):Color.rgb(43,73,51)); idle.setCornerRadius(26*density);
             background.addState(new int[]{android.R.attr.state_focused}, focused);
             background.addState(new int[]{android.R.attr.state_pressed}, focused);
             background.addState(new int[]{}, idle);
             button.setBackground(background);
-            int focusedText = light ? Color.WHITE : Color.rgb(22,48,36);
+            int focusedText = light ? Color.WHITE : graphite(context)?Color.rgb(16,16,16):Color.rgb(22,48,36);
             button.setTextColor(new ColorStateList(new int[][]{new int[]{android.R.attr.state_focused},new int[]{android.R.attr.state_pressed},new int[]{}},new int[]{focusedText,focusedText,text}));
             button.setAllCaps(false); button.setTextSize(16); button.setSingleLine(true); button.setGravity(Gravity.CENTER);
             button.setMinHeight((int)(52*density)); button.setMinimumHeight((int)(52*density));

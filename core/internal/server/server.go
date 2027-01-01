@@ -124,7 +124,7 @@ func validPreference(key, value string) bool {
 	case "translation":
 		return value == "on" || value == "off"
 	case "theme":
-		return value == "dark" || value == "light"
+		return value == "dark" || value == "light" || value == "graphite"
 	case "language":
 		return value == "zh-CN" || value == "zh-TW"
 	case "quality":

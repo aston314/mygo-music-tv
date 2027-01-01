@@ -83,6 +83,7 @@ func TestPreferencesUseLightDefaultsAndPreserveSavedThemes(t *testing.T) {
 		{`null`, "light"},
 		{`{"theme":"light",broken}`, "light"},
 		{`{"theme":"dark"}`, "dark"},
+		{`{"theme":"graphite"}`, "graphite"},
 		{`{"theme":"light"}`, "light"},
 	} {
 		body := tc.body

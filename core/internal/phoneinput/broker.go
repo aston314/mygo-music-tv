@@ -141,7 +141,7 @@ func (b *Broker) Start(q Request) (View, error) {
 	if q.Language != "zh-TW" {
 		q.Language = "zh-CN"
 	}
-	if q.Theme != "dark" {
+	if q.Theme != "dark" && q.Theme != "graphite" {
 		q.Theme = "light"
 	}
 	address := q.Address
