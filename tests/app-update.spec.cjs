@@ -20,8 +20,9 @@ test('native update states preserve settings, show activity and recover after fa
  await page.evaluate(()=>Object.assign(window.updates,{state:'error',message:'检查失败：连接超时'}));
  await expect(action).toBeEnabled();await expect(page.locator('#app-update-status')).toHaveText('检查失败：连接超时');await expect(action).toBeFocused();
  await action.click();expect(await page.evaluate(()=>window.updateCalls)).toEqual(['check','check']);
- await page.evaluate(()=>Object.assign(window.updates,{state:'available',message:'发现新版本',latest_version:'0.1.4'}));
+ await page.evaluate(()=>Object.assign(window.updates,{state:'available',message:'发现新版本',latest_version:'0.1.4',latest_code:16,current_code:15,update_available:true}));
  await expect(action).toHaveText('查看更新');await expect(action).toHaveAttribute('aria-busy','false');
+ await expect(page.locator('[data-focus="nav-settings"] .app-update-badge')).toBeVisible();await expect(page.locator('[data-settings-category="system"] .app-update-badge')).toBeVisible();await expect(page.locator('[data-focus="nav-settings"] .app-update-badge')).not.toHaveAttribute('data-focus');
  await page.evaluate(()=>Object.assign(window.updates,{state:'downloading',downloaded:50,size:100}));
  await expect(page.locator('#app-update-status')).toHaveText('正在下载… 50%');
  await page.evaluate(()=>Object.assign(window.updates,{state:'ready',message:'更新包已验证，可继续安装'}));

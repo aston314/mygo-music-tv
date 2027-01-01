@@ -238,7 +238,7 @@ test('icon sidebar has a source symbol and keeps radio and settings drawings wit
  await expect(page.locator('.source-icon svg')).toBeVisible();await expect(page.locator('.source-dot')).toBeHidden();
  const settings=await page.locator('[data-focus="nav-settings"]').boundingBox(),nav=await page.locator('#nav').boundingBox();
  expect(settings.y).toBeGreaterThanOrEqual(nav.y);expect(settings.y+settings.height).toBeLessThanOrEqual(nav.y+nav.height);
- for(const selector of ['.source-icon svg','[data-focus="nav-stations"] svg','[data-focus="nav-settings"] svg']){
+ for(const selector of ['.source-icon svg','[data-focus="nav-stations"] svg','[data-focus="nav-settings"] .nav-icon svg']){
   const box=await page.locator(selector).evaluate(n=>{const r=n.getBBox();return {left:r.x,top:r.y,right:r.x+r.width,bottom:r.y+r.height};});
   expect(box.left).toBeGreaterThanOrEqual(1);expect(box.top).toBeGreaterThanOrEqual(1);expect(box.right).toBeLessThanOrEqual(23);expect(box.bottom).toBeLessThanOrEqual(23);
  }
