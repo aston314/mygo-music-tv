@@ -77,3 +77,37 @@ for(const endpoint of ['/health','/api/config','/api/preferences','/api/sources'
  expect(await page.evaluate(()=>window.startupCalls)).toEqual(['failed','ready']);
  await expect(page.locator('.startup-plus')).toHaveCSS('animation-name','none');
 });
+
+// On a cold launch, the saved appearance must be applied before the CSS can paint;
+// the authoritative preferences request may still be waiting on the core.
+for(const platform of ['native','browser'])for(const [theme,color] of [['light','rgb(248, 248, 250)'],['dark','rgb(16, 22, 25)'],['graphite','rgb(20, 20, 20)']]){
+ test(platform+' cold launch paints '+theme+' before preferences return',async({page},info)=>{
+  let releaseCSS,releasePrefs;
+  const cssGate=new Promise(resolve=>{releaseCSS=resolve;}),prefsGate=new Promise(resolve=>{releasePrefs=resolve;});
+  await page.addInitScript(({platform,theme})=>{
+   localStorage.setItem('mygo.appearance',JSON.stringify({theme:platform==='native'?(theme==='light'?'dark':'light'):theme,language:'zh-TW'}));
+   if(platform==='native')window.Android={platform:()=> 'android-tv',appearance:()=>JSON.stringify({theme,language:'zh-CN'})};
+  },{platform,theme});
+  await page.route('**/app.css',async route=>{await cssGate;await route.continue();});
+  await page.route('**/api/preferences',async route=>{
+   await prefsGate;
+   const response=await route.fetch(),prefs=await response.json();
+   await route.fulfill({response,json:{...prefs,theme,language:'zh-CN'}});
+  });
+  try{
+   await page.goto('/?token='+token,{waitUntil:'commit'});
+   await page.waitForFunction(()=>!!window.MyGoI18n);
+   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+   await expect(page.locator('html')).toHaveAttribute('lang',platform==='native'?'zh-CN':'zh-TW');
+   releaseCSS();
+   await expect(page.locator('#startup')).toBeVisible();
+   await expect(page.locator('#startup')).toHaveCSS('background-color',color);
+   await expect(page.locator('#app')).toBeHidden();
+   await page.screenshot({path:info.outputPath(platform+'-'+theme+'-cached-startup.png')});
+   releasePrefs();
+   await expect(page.locator('#startup')).toBeHidden();
+   await expect(page.locator('#app')).toBeVisible();
+   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  }finally{releaseCSS();releasePrefs();}
+ });
+}

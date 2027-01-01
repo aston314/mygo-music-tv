@@ -1,0 +1,12 @@
+<resources>
+    <!-- The system cannot access private saved preferences before launching our process.
+         Suppress the legacy starting preview; use a neutral dark fallback where required. -->
+    <style name="MyGoLaunchThemeBase" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">#141414</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">#141414</item>
+        <item name="android:navigationBarColor">#141414</item>
+    </style>
+    <style name="MyGoLaunchTheme" parent="MyGoLaunchThemeBase"/>
+</resources>

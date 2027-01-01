@@ -1,0 +1,7 @@
+<resources>
+    <!-- Android 12+ may insist on its own splash before onCreate. Never use white there. -->
+    <style name="MyGoLaunchTheme" parent="MyGoLaunchThemeBase">
+        <item name="android:windowSplashScreenBackground">#141414</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/app_icon_round</item>
+    </style>
+</resources>

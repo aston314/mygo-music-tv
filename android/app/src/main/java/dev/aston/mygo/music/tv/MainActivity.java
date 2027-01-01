@@ -2,6 +2,7 @@ package dev.aston.mygo.music.tv;
 
 import android.app.*;
 import android.content.*;
+import android.graphics.drawable.ColorDrawable;
 import android.os.*;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
@@ -21,13 +22,16 @@ public final class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean loaded, destroyed, editing, exitVisible;
     private volatile int nativeViewWidth;
-    private long backSequence;
+    private long backSequence, pageGeneration;
     private final BroadcastReceiver receiver = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { connect(); } };
     @Override public void onCreate(Bundle state) {
         setTheme(Appearance.light(this)?android.R.style.Theme_Material_Light_NoActionBar:android.R.style.Theme_Material_NoActionBar);
         super.onCreate(state); immersive();
-        root = new FrameLayout(this); root.setBackgroundColor(Appearance.background(this)); setContentView(root);
-        web = new WebView(this); web.setBackgroundColor(Appearance.background(this));
+        // Paint the real Activity, root and WebView from the saved theme before attaching any content.
+        int background = Appearance.background(this);
+        getWindow().setBackgroundDrawable(new ColorDrawable(background));
+        root = new FrameLayout(this); root.setBackgroundColor(background); setContentView(root);
+        web = new WebView(this); web.setBackgroundColor(background);
         web.addOnLayoutChangeListener((v,left,top,right,bottom,oldLeft,oldTop,oldRight,oldBottom)->{
             int width=right-left;
             if(width>0&&width!=nativeViewWidth){nativeViewWidth=width;if(loaded&&!destroyed)web.evaluateJavascript("if(window.MyGo&&window.MyGo.refreshViewport)window.MyGo.refreshViewport()",null);}
@@ -47,7 +51,7 @@ public final class MainActivity extends Activity {
         });
         web.addJavascriptInterface(appUpdater.new Bridge(), "MyGoAppUpdates");
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) { pageReady=false; }
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) { pageReady=false; ++pageGeneration; }
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return !trusted(url); }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest r) { return !trusted(r.getUrl().toString()); }
         });
@@ -62,6 +66,19 @@ public final class MainActivity extends Activity {
         startupLogo.setLoading(false);
         root.removeView(startup); startup=null;
         web.requestFocus();
+    }
+    private void afterWebPaint(boolean ready) {
+        final long generation = pageGeneration;
+        // DOM-ready is not paint-ready. Keep the native overlay until the completed WebView
+        // state is available to the compositor, including the Web retry state.
+        web.postVisualStateCallback(generation, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long requestId) {
+                if (destroyed || requestId != pageGeneration || !trusted(web.getUrl())) return;
+                if (ready) pageReady=true;
+                dismissStartup();
+                if (ready) appUpdater.start();
+            }
+        });
     }
     private void showStartup() {
         if (startup != null) root.removeView(startup);
@@ -144,14 +161,16 @@ public final class MainActivity extends Activity {
                 if(destroyed) return;
                 Appearance.save(MainActivity.this,theme,language);
                 appUpdater.refreshAppearance();
-                root.setBackgroundColor(Appearance.background(MainActivity.this));web.setBackgroundColor(Appearance.background(MainActivity.this));
+                int background=Appearance.background(MainActivity.this);
+                getWindow().setBackgroundDrawable(new ColorDrawable(background));
+                root.setBackgroundColor(background);web.setBackgroundColor(background);
                 if(startup!=null) { startup.setBackgroundColor(Appearance.background(MainActivity.this));status.setTextColor(Appearance.foreground(MainActivity.this));version.setText(String.format(Appearance.text(MainActivity.this,R.string.version_label),BuildConfig.VERSION_NAME)); }
                 CoreService service=CoreService.get();if(service!=null)service.refreshAppearance();
             });
         }
         @JavascriptInterface public boolean nativePlayer() { return true; }
-        @JavascriptInterface public void startupFailed() { handler.post(()->{if(!destroyed && trusted(web.getUrl()))dismissStartup();}); }
-        @JavascriptInterface public void uiReady() { handler.post(()->{if(!destroyed && trusted(web.getUrl())){pageReady=true;dismissStartup();appUpdater.start();}}); }
+        @JavascriptInterface public void startupFailed() { handler.post(()->{if(!destroyed && trusted(web.getUrl()))afterWebPaint(false);}); }
+        @JavascriptInterface public void uiReady() { handler.post(()->{if(!destroyed && trusted(web.getUrl()))afterWebPaint(true);}); }
         @JavascriptInterface public void confirmExit() { handler.post(MainActivity.this::confirmExit); }
         @JavascriptInterface public void startSearchEditing() { handler.post(()->editing=true); }
         @JavascriptInterface public void finishSearchEditing() { handler.post(MainActivity.this::finishEditing); }

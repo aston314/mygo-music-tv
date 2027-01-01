@@ -4,7 +4,7 @@ html[data-theme=graphite] button:focus,html[data-theme=graphite] input:focus,htm
 html[data-theme=graphite] button:focus{background-color:rgb(55, 55, 55)}
 html[data-theme=graphite] button[aria-pressed="true"]{color:rgb(214, 214, 214)}
 html[data-theme=graphite] #stage{background-image:radial-gradient(at 85% 0%, rgb(40, 40, 40), rgb(23, 23, 23) 48%, rgb(21, 21, 21))}
-html[data-theme=graphite] #startup{background-color:rgb(22, 22, 22)}
+html[data-theme=graphite] #startup{background-color:rgb(20, 20, 20)}
 html[data-theme=graphite] #startup small{color:rgb(159, 159, 159)}
 html[data-theme=graphite] #startup-retry{background-color:rgb(214, 214, 214);color:rgb(32, 32, 32)}
 html[data-theme=graphite] #sidebar{background-color:rgba(13, 13, 13, 0.75)}
@@ -124,7 +124,7 @@ html[data-theme=graphite] .app-update-badge{background-color:rgb(70, 70, 70);col
 /* Deliberate accent, contrast and atmosphere. */
 html[data-theme=graphite] #stage{background-image:linear-gradient(115deg, rgb(25, 25, 25), rgb(16, 16, 16) 85%);background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:transparent}
 html[data-theme=graphite] #sidebar{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(12, 12, 12)}
-html[data-theme=graphite] #startup{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(18, 18, 18)}
+html[data-theme=graphite] #startup{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(20, 20, 20)}
 html[data-theme=graphite] #player-bar{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(18, 18, 18);border-top-color:rgb(48, 48, 48);border-right-color:rgb(48, 48, 48);border-bottom-color:rgb(48, 48, 48);border-left-color:rgb(48, 48, 48)}
 html[data-theme=graphite] .brand-mark{color:rgb(30, 215, 96)}
 html[data-theme=graphite] .source-switch{background-image:none;background-position-x:0%;background-position-y:0%;background-size:auto;background-repeat:repeat;background-attachment:scroll;background-origin:padding-box;background-clip:border-box;background-color:rgb(37, 37, 37)}
