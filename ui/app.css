@@ -388,6 +388,8 @@ html[data-theme=light] .app-update-badge {background:#fae3e8;color:#d82d46;}
 .settings-pane .appearance-choice .theme-swatch .icon{width:23px;height:23px}
 .settings-pane .appearance-choice strong{font-size:19px}
 .settings-pane .appearance-choice .choice-check{display:none}
-.settings-pane .appearance-choice[aria-pressed=true] .choice-check{display:block;position:absolute;top:5px;right:6px;padding:0}
+.settings-pane .appearance-choice[aria-pressed=true] .choice-check{display:block;position:absolute;top:50%;right:6px;padding:0;transform:translateY(-50%)}
 .settings-pane .appearance-choice[aria-pressed=true] .choice-check .icon{width:17px;height:17px}
 .theme-swatch.graphite{background:linear-gradient(145deg,#343637,#151515);color:#1ed760;border-color:#464646}
+
+.settings-pane .appearance-choice[aria-pressed=true] .appearance-copy{padding-right:16px;}
