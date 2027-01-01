@@ -98,7 +98,7 @@ for(const [theme,tv] of [['light',false],['dark',false],['light',true],['graphit
   await expect(page.locator('.source-icon')).toBeHidden();
  }
  await page.screenshot({path:info.outputPath(theme+'-home-buttons.png')});
- await page.locator('[data-focus="nav-settings"]').click();await centeredButtons(page,'.settings-category,.settings-pane button,.icon-label,.appearance-choice');assert.equal(await page.locator('.settings-rail').evaluate(n=>getComputedStyle(n).borderRightWidth),'0px');
+ await page.locator('[data-focus="nav-settings"]').click();await centeredButtons(page,'.settings-category,.settings-pane button,.icon-label,.appearance-choice');await expect(page.locator('.settings-rail')).toHaveCSS('border-right-width','0px');
  await page.locator('button[data-theme="'+theme+'"]').focus();await page.screenshot({path:info.outputPath(theme+'-settings-buttons.png')});
  await page.locator('[data-focus="nav-home"]').click();await page.locator('[data-track="0"]').click();
  await expect.poll(async()=>(await(await page.request.get('/api/player')).json()).state).toBe('playing');

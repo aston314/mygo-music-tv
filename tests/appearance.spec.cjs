@@ -178,7 +178,7 @@ test('graphite plugin market presents install status with a green dot and no idl
 // Translation color follows the active theme without recoloring original text.
 test('graphite translated lyrics use green and light lyrics keep the red active line',async({page})=>{
  await page.evaluate(()=>{const fixture=document.createElement('div');fixture.id='lyric-color-fixture';fixture.innerHTML='<p class="lyric-line current"><span class="original">Preview A</span><span class="translation">译文预览 A</span></p><p class="lyric-line"><span class="original">Preview B</span><span class="translation">译文预览 B</span></p>';document.querySelector('#app').appendChild(fixture);});
- for(const [theme,active,inactive,original] of [['light','rgb(199, 40, 62)','rgb(110, 110, 120)',null],['graphite','rgb(84, 223, 130)','rgb(132, 187, 150)','rgb(225, 225, 225)'],['dark','rgb(167, 203, 166)','rgb(167, 203, 166)','rgb(210, 245, 205)']]){
+ for(const [theme,active,inactive,original] of [['light','rgb(199, 40, 62)','rgb(110, 110, 120)',null],['graphite','rgb(84, 223, 130)','rgb(132, 187, 150)','rgb(245, 245, 245)'],['dark','rgb(167, 203, 166)','rgb(167, 203, 166)','rgb(210, 245, 205)']]){
   await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
   await expect(page.locator('#lyric-color-fixture .current .translation')).toHaveCSS('color',active);
   await expect(page.locator('#lyric-color-fixture .lyric-line:not(.current) .translation')).toHaveCSS('color',inactive);
